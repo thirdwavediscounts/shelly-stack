@@ -43,8 +43,32 @@ class HooksTest(unittest.TestCase):
                     ))
 
     def test_sql_reads_and_staging_keep_existing_behavior(self):
-        for command in ['psql "$DB" -c "SELECT 1"', 'psql "$STAGING" -c "DROP TABLE old_sales"']:
+        for command in [
+            'psql "$DB" -c "SELECT 1"',
+            'psql "$STAGING" -c "DROP TABLE old_sales"',
+            'psql "$DB" -c "SELECT \'; DROP TABLE users\'"',
+        ]:
             self.assertIsNone(self.hook("destructive-sql.py", "Bash", {"command": command}, True))
+
+    def test_sql_catches_staging_in_sql_unbounded_update_cte_do_pipe_and_non_sql_file(self):
+        migration = self.cwd / "migrate.txt"
+        migration.write_text("DROP TABLE old_sales;")
+        for command in [
+            'psql "$PROD_DB" -c "DELETE FROM orders WHERE note = \'STAGING\'"',
+            'psql "$PROD_DB" -c "-- STAGING\nDROP TABLE users"',
+            'psql "$PROD_DB" -c "UPDATE users SET role = \'admin\'"',
+            'psql "$PROD_DB" -c "WITH x AS (DELETE FROM users RETURNING *) SELECT * FROM x"',
+            'psql "$PROD_DB" -c "DO $$ BEGIN DROP TABLE users; END $$"',
+            'psql "$PROD_DB" -c "DROP DATABASE prod"',
+            'psql "$PROD_DB" -c "DROP ROLE app_user"',
+            'echo "DROP TABLE users" | psql "$PROD_DB"',
+            f'psql "$PROD_DB" -f {migration}',
+        ]:
+            with self.subTest(command=command):
+                result = self.hook("destructive-sql.py", "Bash", {"command": command})
+                self.assertEqual(result["permissionDecision"], "ask")
+        mcp_update = self.hook("destructive-sql.py", "mcp__db__execute_sql", {"query": "UPDATE users SET role = 'admin'"})
+        self.assertEqual(mcp_update["permissionDecision"], "ask")
 
 
     def blocked_sql(self, command='psql "postgresql://first.invalid/db" -c "DROP TABLE old_sales"', **fields):
@@ -174,8 +198,14 @@ class HooksTest(unittest.TestCase):
         blocked = self.stop(user("fix the test"), tool, tool_result(), assistant(text("I fixed it.")))
         self.assertEqual(blocked["decision"], "block")
         self.assertIn("Done:", blocked["reason"])
-        for reply in ["Fixed.\n\nDone: tests pass, 12 of 12.", "**Done:** pushed", "- Running: CI on PR 4",
-                      "**Waiting on you**: the merge yes\n"]:
+        for reply in [
+            "Fixed.\n\nDone: tests pass, 12 of 12.",
+            "**Done:** pushed",
+            "**Done.** Tests pass.",
+            "- Running: CI on PR 4",
+            "Build started.\n\nRunning: build on PR 12, 3 min left.\nSafe to close the laptop: yes.",
+            "**Waiting on you**: the merge yes\n",
+        ]:
             with self.subTest(reply=reply):
                 self.assertIsNone(self.stop(user("fix it"), tool, tool_result(), assistant(text(reply))))
         self.assertIsNone(self.stop(user("fix it"), tool, tool_result(), assistant(text("I fixed it.")),

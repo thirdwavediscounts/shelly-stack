@@ -4,8 +4,10 @@ import sys
 
 from transcript import entries, typed_prompt
 
-STATUS = re.compile(r"^[\s>*_#+-]*(?:done|running|waiting on you)[*_]*:", re.I)
-WAITING = re.compile(r"^[\s>*_#+-]*waiting on you[*_]*:", re.I)
+STATUS = re.compile(r"^[\s>*_#+-]*(?:done|running|waiting on you)[*_]*[:.]", re.I)
+RUNNING = re.compile(r"^[\s>*_#+-]*running[*_]*[:.]", re.I)
+LAPTOP = re.compile(r"^[\s>*_#+-]*safe to close the laptop[*_]*[:.]", re.I)
+WAITING = re.compile(r"^[\s>*_#+-]*waiting on you[*_]*[:.]", re.I)
 OFFER = re.compile(r"\b(?:want me to|would you like me to|shall i|should i go ahead|check back later|let me know if)\b", re.I)
 
 
@@ -32,13 +34,14 @@ def problem(event: dict) -> str | None:
         text = texts[-1] if texts else ""
     lines = [line for line in text.splitlines() if line.strip()]
     last = lines[-1] if lines else ""
+    status_line = lines[-2] if len(lines) >= 2 and LAPTOP.match(last) and RUNNING.match(lines[-2]) else last
     paragraph = text.strip().rsplit("\n\n", 1)[-1]
-    if OFFER.search(paragraph) and not WAITING.match(last):
+    if OFFER.search(paragraph) and not WAITING.match(status_line):
         return (
             "Your reply ends by offering instead of doing. Do the reversible work now, "
             "then end with one status line: Done:, Running:, or Waiting on you:."
         )
-    if not STATUS.match(last):
+    if not STATUS.match(status_line):
         return (
             "End the reply with one status line. Start it with Done: and the proof, "
             "Running: and what runs where, or Waiting on you: and the one thing you need."
