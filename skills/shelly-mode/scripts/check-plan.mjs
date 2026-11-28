@@ -4,7 +4,7 @@ import process from "node:process";
 
 const RULE =
 	"Tests alone are not sufficient verification. A PR is verified only when its unit, live, and perf boxes are all checked.";
-const LANES = /(Ten|\d+) lanes on `[^`<>]+` at the PR head/;
+const LANES = /\b(Ten|[1-9]\d*) lanes? on `[^`<>]+` at the PR head/;
 const SUB_BLOCKS = [
 	"Depends on.",
 	"Files.",
@@ -156,14 +156,15 @@ for (const pr of prSections) {
 	const live = block("Verify, live.");
 	if (live) {
 		const laneHeader = live.rest.match(LANES);
-		const expectedCount = laneHeader ? (laneHeader[1] === "Ten" ? 10 : Number(laneHeader[1])) : 10;
-		if (!laneHeader || expectedCount < 1) {
-			fail(live.n, `${pr.title}: Verify, live lacks "Ten lanes on \`<swarm workers model>\` at the PR head" (or "<N> lanes on ...") with the model filled in`);
-		}
 		const lanes = boxes(live.lines).map((b) => ({ ...b, m: b.text.match(/^Lane (\d+)\. /) }));
-		const numbers = lanes.filter((b) => b.m).map((b) => Number(b.m[1])).sort((a, b) => a - b);
-		const expected = Array.from({ length: expectedCount }, (_, i) => i + 1).join(",");
-		if (numbers.join(",") !== expected) fail(live.n, `${pr.title}: lanes are [${numbers.join(",")}], expected 1 to ${expectedCount}`);
+		if (!laneHeader) {
+			fail(live.n, `${pr.title}: Verify, live lacks "Ten lanes on \`<swarm workers model>\` at the PR head" (or "<N> lanes on ...") with the model filled in`);
+		} else {
+			const expectedCount = laneHeader[1] === "Ten" ? 10 : Number(laneHeader[1]);
+			const numbers = lanes.filter((b) => b.m).map((b) => Number(b.m[1])).sort((a, b) => a - b);
+			const expected = Array.from({ length: expectedCount }, (_, i) => i + 1).join(",");
+			if (numbers.join(",") !== expected) fail(live.n, `${pr.title}: lanes are [${numbers.join(",")}], expected 1 to ${expectedCount}`);
+		}
 		for (const lane of lanes) {
 			if (!lane.m) fail(lane.n, `${pr.title}: live box is not a lane`);
 			else if (!/Save `[^`]+`/.test(lane.text)) fail(lane.n, `${pr.title}: lane ${lane.m[1]} names no saved evidence artifact`);

@@ -63,35 +63,38 @@ else pr_lookup=unavailable; fi
 
 slugify() { printf '%s' "$1" | sed 's/[^A-Za-z0-9-]/-/g'; }
 transcripts="$HOME/.claude/projects/$(slugify "$main_wt")"
+agy_transcripts="$HOME/.gemini/antigravity/brain"
 
 if command -v rg >/dev/null; then
-	search() { rg -o --no-heading --with-filename --no-line-number --hidden --no-ignore -g '*.jsonl' -e "$1" "$transcripts"; }
+	search() { rg -o --no-heading --with-filename --no-line-number --hidden --no-ignore -g '*.jsonl' -e "$1" "$2"; }
 else
-	search() { grep -roE --include='*.jsonl' -e "$1" "$transcripts"; }
+	search() { grep -roE --include='*.jsonl' -e "$1" "$2"; }
 fi
 NAME='[^/"[:space:]\\]+'
 index_transcripts_naming_worktrees() {
 	git worktree list --porcelain | sed -n 's/^worktree //p' | grep -vxF "$main_wt" \
 		| while IFS= read -r wt; do dirname "$wt"; done | sort -u \
 		| while IFS= read -r parent; do
-			search "$(printf '%s' "$parent" | sed 's/[][\.*^$+?(){}|]/\\&/g')/$NAME[/\"]"
+			pat="$(printf '%s' "$parent" | sed 's/[][\.*^$+?(){}|]/\\&/g')/$NAME[/\"]"
+			[ -d "$transcripts" ] && search "$pat" "$transcripts"
+			[ -d "$agy_transcripts" ] && search "$pat" "$agy_transcripts"
 		done \
 		| awk '{ i = index($0, ":"); print substr($0, i + 1, length($0) - i - 1) "\t" substr($0, 1, i - 1) }' \
 		| sort -u
 }
 worktree_transcript_pairs=$(mktemp)
-[ -d "$transcripts" ] && index_transcripts_naming_worktrees > "$worktree_transcript_pairs"
+{ [ -d "$transcripts" ] || [ -d "$agy_transcripts" ]; } && index_transcripts_naming_worktrees > "$worktree_transcript_pairs"
 main_transcripts_naming_exact_path() {
 	case "$(basename "$1")" in
-		*[[:space:]\"\\]*) [ -d "$transcripts" ] && grep -rlF -e "$1/" -e "$1\"" "$transcripts" ;;
+		*[[:space:]\"\\]*)
+			[ -d "$transcripts" ] && grep -rlF -e "$1/" -e "$1\"" "$transcripts"
+			[ -d "$agy_transcripts" ] && grep -rlF --include='*.jsonl' -e "$1/" -e "$1\"" "$agy_transcripts"
+			;;
 		*) awk -F'\t' -v w="$1" '$1 == w { print $2 }' "$worktree_transcript_pairs" ;;
 	esac
 }
 transcripts_started_in() {
 	find "$HOME/.claude/projects/$(slugify "$1")" -name '*.jsonl' 2>/dev/null
-	if [ -d "$HOME/.gemini/antigravity/brain" ]; then
-		grep -rlF -- "$1" "$HOME/.gemini/antigravity/brain"/*/.system_generated/logs/transcript.jsonl 2>/dev/null || true
-	fi
 }
 now=$(date +%s)
 

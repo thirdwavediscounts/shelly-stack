@@ -47,28 +47,43 @@ class HooksTest(unittest.TestCase):
             'psql "$DB" -c "SELECT 1"',
             'psql "$STAGING" -c "DROP TABLE old_sales"',
             'psql "$DB" -c "SELECT \'; DROP TABLE users\'"',
+            'psql "$DB" -c "WITH x AS (SELECT 1) UPDATE users SET role = \'user\' WHERE id = 1"',
         ]:
-            self.assertIsNone(self.hook("destructive-sql.py", "Bash", {"command": command}, True))
+            with self.subTest(command=command):
+                self.assertIsNone(self.hook("destructive-sql.py", "Bash", {"command": command}, True))
 
     def test_sql_catches_staging_in_sql_unbounded_update_cte_do_pipe_and_non_sql_file(self):
         migration = self.cwd / "migrate.txt"
         migration.write_text("DROP TABLE old_sales;")
-        for command in [
-            'psql "$PROD_DB" -c "DELETE FROM orders WHERE note = \'STAGING\'"',
-            'psql "$PROD_DB" -c "-- STAGING\nDROP TABLE users"',
-            'psql "$PROD_DB" -c "UPDATE users SET role = \'admin\'"',
-            'psql "$PROD_DB" -c "WITH x AS (DELETE FROM users RETURNING *) SELECT * FROM x"',
-            'psql "$PROD_DB" -c "DO $$ BEGIN DROP TABLE users; END $$"',
-            'psql "$PROD_DB" -c "DROP DATABASE prod"',
-            'psql "$PROD_DB" -c "DROP ROLE app_user"',
-            'echo "DROP TABLE users" | psql "$PROD_DB"',
-            f'psql "$PROD_DB" -f {migration}',
-        ]:
+        quoted_file = self.cwd / "quoted drop.sql"
+        quoted_file.write_text("DROP TABLE old_sales;")
+        cases = [
+            ('psql "$PROD_DB" -c "DELETE FROM orders WHERE note = \'STAGING\'"', "delete the rows in orders"),
+            ('psql "$PROD_DB" -c "-- STAGING\nDROP TABLE users"', "permanently delete the table users"),
+            ('psql "$PROD_DB" -c "UPDATE users SET role = \'admin\'"', "overwrite every row in users"),
+            ("psql \"$PROD_DB\" -c \"UPDATE users SET bio = E'it\\'s WHERE fine'\"", "overwrite every row in users"),
+            ('psql "$PROD_DB" -c "WITH x AS (DELETE FROM users RETURNING *) SELECT * FROM x"', "delete rows in users"),
+            ('psql "$PROD_DB" -c "DO $$ BEGIN DROP TABLE users; END $$"', "permanently delete the table users"),
+            ('psql "$PROD_DB" -c "DROP TABLE a; DO $$ BEGIN PERFORM 1; END $$"', "anonymous SQL block"),
+            ('psql "$PROD_DB" -c "EXPLAIN ANALYZE DELETE FROM users WHERE id = 1"', "delete the rows in users"),
+            ('psql "$PROD_DB" -c "EXPLAIN (ANALYZE) UPDATE users SET role = \'admin\'"', "overwrite every row in users"),
+            ('psql "$PROD_DB" -c "DROP DATABASE prod"', "delete the database prod"),
+            ('psql "$PROD_DB" -c "DROP ROLE app_user"', "delete the role app_user"),
+            ('echo "DROP TABLE users" | psql "$PROD_DB"', "permanently delete the table users"),
+            ('psql "$PROD_DB" -c "DROP TABLE users" | head -n 5', "permanently delete the table users"),
+            ('psql "$PROD_DB" -c "DROP TABLE users" || true', "permanently delete the table users"),
+            ('psql "$PROD_DB" -c "UPDATE users SET name = first || last"', "overwrite every row in users"),
+            (f'psql "$PROD_DB" -f {migration}', "permanently delete the table old_sales"),
+            (f'psql "$PROD_DB" < "{quoted_file}"', "permanently delete the table old_sales"),
+        ]
+        for command, expected in cases:
             with self.subTest(command=command):
                 result = self.hook("destructive-sql.py", "Bash", {"command": command})
                 self.assertEqual(result["permissionDecision"], "ask")
+                self.assertIn(expected, result["permissionDecisionReason"])
         mcp_update = self.hook("destructive-sql.py", "mcp__db__execute_sql", {"query": "UPDATE users SET role = 'admin'"})
         self.assertEqual(mcp_update["permissionDecision"], "ask")
+        self.assertIn("overwrite every row in users", mcp_update["permissionDecisionReason"])
 
 
     def blocked_sql(self, command='psql "postgresql://first.invalid/db" -c "DROP TABLE old_sales"', **fields):

@@ -12,9 +12,10 @@
 //   - Branch delete/reset ...................... DENY outright (cannot be approved by a mis-click)
 //   - Catastrophic SQL (DROP TABLE/SCHEMA/..., TRUNCATE, DELETE|UPDATE without WHERE)
 //                                              .. ASK with a CATASTROPHIC warning
-//   - Destructive SQL (DELETE, UPDATE, upsert DO UPDATE, MERGE, other DROPs, RENAME,
-//     column TYPE change, REVOKE, DISABLE RLS/triggers, GRANT to anon/public, DO, CALL,
-//     SELECT of a function not on the read-only list, SET session_replication_role)
+//   - Destructive SQL (DELETE, UPDATE, upsert DO UPDATE, MERGE, EXPLAIN DML, other DROPs,
+//     RENAME, column TYPE change, REVOKE, DISABLE RLS/triggers, GRANT to anon/public, DO,
+//     CALL, SELECT/INSERT/CREATE...AS calling a function not on the read-only list,
+//     SET session_replication_role / ROLE / SESSION AUTHORIZATION)
 //                                              .. ASK (forces your explicit approval prompt)
 //   - Any statement or tool it can't classify .. ASK
 //   - execute_sql .............................. rewritten to run under SET LOCAL
@@ -181,8 +182,8 @@ const { full, outer } = clean(sql);
 const CATASTROPHIC_SQL = [
   /\bDROP\s+(TABLE|SCHEMA|DATABASE|MATERIALIZED\s+VIEW|VIEW|FUNCTION|INDEX|ROLE|TYPE|SEQUENCE|TRIGGER|POLICY)\b/i,
   /\bTRUNCATE\b/i,
-  /\bDELETE\s+FROM\b(?![\s\S]*\bWHERE\b)/i, // DELETE with no WHERE anywhere in the statement
-  /\bUPDATE\b[\s\S]*?\bSET\b(?![\s\S]*\bWHERE\b)/i, // UPDATE ... SET with no WHERE
+  /\bDELETE\s+FROM\b(?![\s\S]*\bWHERE\b)/i,
+  /\bUPDATE\b[\s\S]*?\bSET\b(?![\s\S]*\bWHERE\b)/i,
 ];
 const fullStatements = full
   .split(";")
@@ -190,7 +191,6 @@ const fullStatements = full
   .filter(Boolean);
 const catastrophic = fullStatements.some((stmt) => CATASTROPHIC_SQL.some((re) => re.test(stmt)));
 
-// Each statement is classified by its leading keyword. Anything not matched here asks.
 const SAFE_START =
   /^(SELECT|WITH|EXPLAIN|SHOW|TABLE|VALUES|CREATE|INSERT|COMMENT|GRANT|REFRESH|ANALYZE|SET|RESET|BEGIN|START|COMMIT|END|NOTIFY)\b/i;
 const READ_START = /^(SELECT|WITH|EXPLAIN|SHOW|TABLE|VALUES|SET)\b/i;
@@ -212,7 +212,7 @@ const SQL_KEYWORDS = words(`
 const CALL = /(?:([A-Za-z_]\w*)\s*\.\s*)?([A-Za-z_]\w*)\s*\(/g;
 const RUNS_CALLS = /^(SELECT|WITH|VALUES|TABLE|EXPLAIN)\b/i;
 const INSERT_ROWS = /^INSERT\b[\s\S]*?\b((?:SELECT|VALUES)\b[\s\S]*)/i;
-const CREATE_QUERY = /^CREATE\b[\s\S]*?\bAS\s+((?:SELECT|WITH|VALUES|TABLE)\b[\s\S]*)/i;
+const CREATE_QUERY = /^CREATE\b[\s\S]*?\bAS\s*\(?\s*((?:SELECT|WITH|VALUES|TABLE)\b[\s\S]*)/i;
 const callSite = (s) =>
   RUNS_CALLS.test(s) ? s : (INSERT_ROWS.exec(s)?.[1] ?? CREATE_QUERY.exec(s)?.[1] ?? "");
 const callsWritableFunction = (s) =>
@@ -223,8 +223,7 @@ const callsWritableFunction = (s) =>
   });
 const DESTRUCTIVE_IN_STATEMENT = [
   /^SET\s+(LOCAL\s+|SESSION\s+)?(session_replication_role|ident|role|session\s+authorization)\b/i,
-  /^EXPLAIN\b[\s\S]*\b(DELETE\s+FROM|UPDATE\s+\S+\s+SET|MERGE\s+INTO|INSERT\b[\s\S]*\bDO\s+UPDATE)\b/i,
-  /^WITH\b[\s\S]*\b(DELETE\s+FROM|UPDATE\s+\S+\s+SET|MERGE\s+INTO|INSERT\b[\s\S]*\bDO\s+UPDATE)\b/i,
+  /^(?:EXPLAIN|WITH)\b[\s\S]*\b(DELETE\s+FROM|UPDATE\b[\s\S]*?\bSET|MERGE\s+INTO|INSERT\b[\s\S]*\bDO\s+UPDATE)\b/i,
   /^INSERT\b[\s\S]*\bDO\s+UPDATE\b/i,
   /^GRANT\b[\s\S]*\bTO\s+([\s\S]*,\s*)?(anon|public)\b/i,
   /^ALTER\b[\s\S]*\bDROP\b(?!\s+NOT\s+NULL)/i,

@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# SessionStart hook: report how far this checkout is behind origin/main.
+# SessionStart hook: report how far this checkout is behind the remote default branch.
 #
 # Claude has no other way to learn this -- the git block in its system prompt
 # shows branch, status, and recent commits, but not distance from the remote.
