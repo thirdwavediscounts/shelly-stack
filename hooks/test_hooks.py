@@ -295,6 +295,148 @@ class HooksTest(unittest.TestCase):
         self.assertEqual(self.compact(tool_result()), "")
         self.assertEqual(self.run_hook("compact-prompts.py", "not json"), "")
 
+    def run_agy(self, mode, event, cwd=None):
+        stdin = event if isinstance(event, str) else json.dumps(event)
+        out = subprocess.run(
+            ["python3", "./hooks/antigravity.py", mode],
+            input=stdin,
+            text=True,
+            capture_output=True,
+            check=True,
+            cwd=cwd or ROOT,
+        ).stdout
+        return json.loads(out)
+
+    def test_antigravity_hooks_json_is_valid(self):
+        cfg = json.loads((ROOT / "hooks.json").read_text())
+        self.assertIn("shelly-stack", cfg)
+        self.assertIn("PreToolUse", cfg["shelly-stack"])
+        self.assertIn("Stop", cfg["shelly-stack"])
+
+    def test_antigravity_pre_tool_gates_destructive_sql(self):
+        (self.cwd / "migrate.sql").write_text("DROP TABLE old_sales;")
+        drop_file = self.run_agy("pre-tool", {
+            "toolCall": {"name": "run_command", "args": {"CommandLine": 'psql "$PROD_DB" -f migrate.sql'}},
+            "cwd": str(self.cwd),
+        })
+        self.assertEqual(drop_file["decision"], "force_ask")
+        self.assertIn("permanently delete the table old_sales", drop_file["reason"])
+
+        drop_cmd = self.run_agy("pre-tool", {
+            "toolCall": {"name": "run_command", "args": {"CommandLine": 'psql "$PROD_DB" -c "DROP TABLE old_sales"'}},
+            "cwd": str(self.cwd),
+        })
+        self.assertEqual(drop_cmd["decision"], "force_ask")
+        self.assertIn("permanently delete the table old_sales", drop_cmd["reason"])
+
+        staging_cmd = self.run_agy("pre-tool", {
+            "toolCall": {"name": "run_command", "args": {"CommandLine": 'psql "$STAGING" -c "DROP TABLE old_sales"'}},
+            "cwd": str(self.cwd),
+        })
+        self.assertEqual(staging_cmd, {"decision": "ask"})
+
+        mcp_prod = self.run_agy("pre-tool", {
+            "toolCall": {
+                "name": "call_mcp_tool",
+                "args": {
+                    "ServerName": '"supabase-production"',
+                    "ToolName": '"execute_sql"',
+                    "Arguments": json.dumps({"query": "DELETE FROM orders"}),
+                },
+            },
+            "cwd": str(self.cwd),
+        })
+        self.assertEqual(mcp_prod["decision"], "force_ask")
+        self.assertIn("delete every row in orders", mcp_prod["reason"])
+
+        mcp_direct = self.run_agy("pre-tool", {
+            "toolCall": {
+                "name": "mcp_supabase-production_apply_migration",
+                "args": {"query": "ALTER TABLE sales DROP COLUMN old_col"},
+            },
+            "cwd": str(self.cwd),
+        })
+        self.assertEqual(mcp_direct["decision"], "force_ask")
+        self.assertIn("delete the column old_col", mcp_direct["reason"])
+
+        mcp_staging = self.run_agy("pre-tool", {
+            "toolCall": {
+                "name": "call_mcp_tool",
+                "args": {
+                    "ServerName": "supabase-staging",
+                    "ToolName": "execute_sql",
+                    "Arguments": {"query": "DROP TABLE old_sales"},
+                },
+            },
+            "cwd": str(self.cwd),
+        })
+        self.assertEqual(mcp_staging, {"decision": "ask"})
+
+        bad_json = self.run_agy("pre-tool", "not json")
+        self.assertEqual(bad_json["decision"], "force_ask")
+        bad_args = self.run_agy("pre-tool", {"toolCall": {"name": "run_command", "args": "bad"}})
+        self.assertEqual(bad_args["decision"], "force_ask")
+
+    def test_antigravity_stop_enforces_status_line_and_blocks_offers(self):
+        def agy_log(*items):
+            p = self.cwd / "agy-transcript.jsonl"
+            p.write_text("".join(json.dumps(x) + "\n" for x in items))
+            return str(p)
+
+        user_msg = {"type": "USER_INPUT", "source": "USER_EXPLICIT", "content": "fix the bug"}
+        tool_resp = {"type": "PLANNER_RESPONSE", "content": "Checking.", "tool_calls": [{"name": "run_command"}]}
+
+        missing = self.run_agy("stop", {
+            "transcriptPath": agy_log(user_msg, tool_resp, {"type": "PLANNER_RESPONSE", "content": "I fixed it."}),
+            "terminationReason": "NO_TOOL_CALL",
+            "continuationActive": False,
+        })
+        self.assertEqual(missing["decision"], "continue")
+        self.assertIn("Done:", missing["reason"])
+
+        offer = self.run_agy("stop", {
+            "transcriptPath": agy_log(user_msg, tool_resp, {"type": "PLANNER_RESPONSE", "content": "Done: found it.\n\nWant me to fix it?"}),
+            "terminationReason": "NO_TOOL_CALL",
+            "continuationActive": False,
+        })
+        self.assertEqual(offer["decision"], "continue")
+        self.assertIn("offering", offer["reason"])
+
+        ok_done = self.run_agy("stop", {
+            "transcriptPath": agy_log(user_msg, tool_resp, {"type": "PLANNER_RESPONSE", "content": "Fixed.\n\nDone: tests pass."}),
+            "terminationReason": "NO_TOOL_CALL",
+            "continuationActive": False,
+        })
+        self.assertEqual(ok_done, {"decision": ""})
+
+        ok_running = self.run_agy("stop", {
+            "transcriptPath": agy_log(user_msg, tool_resp, {"type": "PLANNER_RESPONSE", "content": "Running: build.\nSafe to close the laptop: yes."}),
+            "terminationReason": "NO_TOOL_CALL",
+            "continuationActive": False,
+        })
+        self.assertEqual(ok_running, {"decision": ""})
+
+        qa_turn = self.run_agy("stop", {
+            "transcriptPath": agy_log(user_msg, {"type": "PLANNER_RESPONSE", "content": "It skips the cache."}),
+            "terminationReason": "NO_TOOL_CALL",
+            "continuationActive": False,
+        })
+        self.assertEqual(qa_turn, {"decision": ""})
+
+        cont = self.run_agy("stop", {
+            "transcriptPath": agy_log(user_msg, tool_resp, {"type": "PLANNER_RESPONSE", "content": "Still missing."}),
+            "terminationReason": "NO_TOOL_CALL",
+            "continuationActive": True,
+        })
+        self.assertEqual(cont, {"decision": ""})
+
+        canceled = self.run_agy("stop", {
+            "transcriptPath": agy_log(user_msg, tool_resp, {"type": "PLANNER_RESPONSE", "content": "Stopped."}),
+            "terminationReason": "USER_CANCELED",
+            "continuationActive": False,
+        })
+        self.assertEqual(canceled, {"decision": ""})
+
 
 def user(content, **fields):
     return {"type": "user", "message": {"role": "user", "content": content}, **fields}
