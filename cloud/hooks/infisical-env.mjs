@@ -38,7 +38,10 @@ const byFolder = {};
 for (const s of secrets) (byFolder[s.secretPath.replace(/^\/|\/$/g, "")] ??= {})[s.secretKey] = s.secretValue;
 const shared = byFolder[""] ?? {};
 
-const quote = (v) => (/['\n]/.test(v) ? `"${v.replace(/\\/g, "\\\\").replace(/"/g, '\\"').replace(/\n/g, "\\n")}"` : `'${v}'`);
+const quote = (v) =>
+  /['\n]/.test(v)
+    ? `"${v.replace(/\\/g, "\\\\").replace(/"/g, '\\"').replace(/\$/g, "\\$").replace(/`/g, "\\`").replace(/\n/g, "\\n")}"`
+    : `'${v}'`;
 const written = [];
 for (const [folder, own] of Object.entries(byFolder)) {
   if (!folder || folder.includes("/")) continue;

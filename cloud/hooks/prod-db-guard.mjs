@@ -178,17 +178,17 @@ function clean(text) {
 
 const { full, outer } = clean(sql);
 
-// An upsert's DO UPDATE SET only ever touches the conflicting row, so it is not the
-// unbounded UPDATE the pattern below hunts for. It is still destructive further down.
-const scan = full.replace(/\bDO\s+UPDATE\s+SET\b/gi, "DO UPSERT");
-
 const CATASTROPHIC_SQL = [
   /\bDROP\s+(TABLE|SCHEMA|DATABASE|MATERIALIZED\s+VIEW|VIEW|FUNCTION|INDEX|ROLE|TYPE|SEQUENCE|TRIGGER|POLICY)\b/i,
   /\bTRUNCATE\b/i,
   /\bDELETE\s+FROM\b(?![\s\S]*\bWHERE\b)/i, // DELETE with no WHERE anywhere in the statement
   /\bUPDATE\b[\s\S]*?\bSET\b(?![\s\S]*\bWHERE\b)/i, // UPDATE ... SET with no WHERE
 ];
-const catastrophic = CATASTROPHIC_SQL.some((re) => re.test(scan));
+const fullStatements = full
+  .split(";")
+  .map((s) => s.replace(/\bDO\s+UPDATE\s+SET\b/gi, "DO UPSERT").trim())
+  .filter(Boolean);
+const catastrophic = fullStatements.some((stmt) => CATASTROPHIC_SQL.some((re) => re.test(stmt)));
 
 // Each statement is classified by its leading keyword. Anything not matched here asks.
 const SAFE_START =
@@ -212,7 +212,9 @@ const SQL_KEYWORDS = words(`
 const CALL = /(?:([A-Za-z_]\w*)\s*\.\s*)?([A-Za-z_]\w*)\s*\(/g;
 const RUNS_CALLS = /^(SELECT|WITH|VALUES|TABLE|EXPLAIN)\b/i;
 const INSERT_ROWS = /^INSERT\b[\s\S]*?\b((?:SELECT|VALUES)\b[\s\S]*)/i;
-const callSite = (s) => (RUNS_CALLS.test(s) ? s : (INSERT_ROWS.exec(s)?.[1] ?? ""));
+const CREATE_QUERY = /^CREATE\b[\s\S]*?\bAS\s+((?:SELECT|WITH|VALUES|TABLE)\b[\s\S]*)/i;
+const callSite = (s) =>
+  RUNS_CALLS.test(s) ? s : (INSERT_ROWS.exec(s)?.[1] ?? CREATE_QUERY.exec(s)?.[1] ?? "");
 const callsWritableFunction = (s) =>
   [...callSite(s).matchAll(CALL)].some(([, schema, name]) => {
     const fn = name.toLowerCase();
@@ -220,7 +222,8 @@ const callsWritableFunction = (s) =>
     return schema.toLowerCase() !== "pg_catalog" || !READ_ONLY_FUNCTIONS.has(fn);
   });
 const DESTRUCTIVE_IN_STATEMENT = [
-  /^SET\s+(LOCAL\s+|SESSION\s+)?(session_replication_role|ident)\b/i,
+  /^SET\s+(LOCAL\s+|SESSION\s+)?(session_replication_role|ident|role|session\s+authorization)\b/i,
+  /^EXPLAIN\b[\s\S]*\b(DELETE\s+FROM|UPDATE\s+\S+\s+SET|MERGE\s+INTO|INSERT\b[\s\S]*\bDO\s+UPDATE)\b/i,
   /^WITH\b[\s\S]*\b(DELETE\s+FROM|UPDATE\s+\S+\s+SET|MERGE\s+INTO|INSERT\b[\s\S]*\bDO\s+UPDATE)\b/i,
   /^INSERT\b[\s\S]*\bDO\s+UPDATE\b/i,
   /^GRANT\b[\s\S]*\bTO\s+([\s\S]*,\s*)?(anon|public)\b/i,
