@@ -1,4 +1,14 @@
 {
   "name": "shelly-stack",
-  "author": { "name": "Sean, Third Wave Discounts" }
+  "version": "0.37.0",
+  "displayName": "Shelly Stack",
+  "description": "Agent workflows, principles, and review panels for any model. Sean's fork of poteto's pstack for Third Wave Discounts.",
+  "author": {
+    "name": "Sean, Third Wave Discounts"
+  },
+  "suggestedPrompts": [
+    "Use shelly-mode to investigate how this subsystem works.",
+    "Use shelly-mode to reproduce, fix, and verify this bug.",
+    "Use shelly-help to pick the right workflow for this task."
+  ]
 }

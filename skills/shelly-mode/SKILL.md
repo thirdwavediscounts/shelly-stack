@@ -126,7 +126,7 @@ This package ships these companions. The playbooks name each one where it applie
 - `correct` when the user corrects a mistake agents keep repeating in this repo, to turn it into a check that fails.
 - The **thermo-nuclear-code-quality-review** skill's reviewer brief (`<SHELLY_ROOT>/references/maintainability-reviewer.md`), given to a read-only helper, for the maintainability review in Opening a PR, and one given `<SHELLY_ROOT>/references/spec-reviewer.md` beside it when the work came from a ticket or spec.
 
-Use an existing project harness when it proves the same behavior. Do not invent a successful check or assume a browser tool is installed. Resolve every bundled playbook and script from this skill's folder (`<SHELLY_ROOT>/skills/shelly-mode`), not from the target repository. Prefix that folder to `playbooks/...` and `scripts/...` paths in the shell. In a playbook, a path that starts with `../` is relative to the playbook's own folder. Use the absolute path, never a plugin-root variable, because none expands in playbooks or the shell.
+Use an existing project harness when it proves the same behavior. Do not invent a successful check or assume a browser tool is installed. Resolve every bundled playbook and script from this skill's folder (`<SHELLY_ROOT>/skills/shelly-mode`), not from the target repository. In a playbook, every relative path resolves from `playbooks/` (`../playbooks/...`, `../references/...`, `../scripts/...`, `../../principle-...`). Use the absolute path, never a plugin-root variable, because none expands in playbooks or the shell.
 
 ## Subagents
 

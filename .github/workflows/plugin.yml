@@ -40,8 +40,14 @@ jobs:
           install: false
       - name: statechart
         run: skills/statechart/ci/check.sh
-      - name: cloud kit
+      - name: cloud kit and shell scripts
         run: |
           bash -n cloud/install.sh
           bash -n cloud/hooks/git-staleness-check.sh
+          bash -n cloud/hooks/tailscale-up.sh
+          bash -n cloud/hooks/db-tunnel.sh
+          node --check cloud/hooks/infisical-env.mjs
+          node --check cloud/register-hooks.mjs
+          sh -n skills/reflect/scripts/find-transcript.sh
+          bash -n skills/show-me-your-work/scripts/log.sh
           node --test cloud/prod-db-guard.test.mjs
