@@ -89,6 +89,8 @@ const CASES = [
   ["deny", "timeout reset", sql("reset statement_timeout; select 1")],
   ["deny", "ask in auto mode", sql("delete from sales where id = 1", { permission_mode: "auto" })],
   ["pass", "staging server", JSON.stringify({ tool_name: "mcp__supabase-staging__execute_sql", tool_input: { query: "drop table t" } })],
+  ["pass", "codex staging app connector", JSON.stringify({ tool_name: "mcp__codex_apps__supabase_staging_execute_sql", tool_input: { query: "drop table t" } })],
+  ["ask", "codex prod app connector", JSON.stringify({ tool_name: "mcp__codex_apps__supabase_production_execute_sql", tool_input: { query: "drop table t" } })],
   ["pass", "another project", tool("execute_sql", { query: "drop table t", project_id: "other" })],
   ["pass", "read-only tool", tool("list_tables")],
 ];
@@ -183,6 +185,19 @@ test("install removes retired infisical-env hook file and settings entry", () =>
   const sessionCommands = sessionStart.flatMap((g) => g.hooks).map((x) => x.command);
   assert.ok(!sessionCommands.some((c) => c.includes("infisical-env.mjs")));
   assert.ok(sessionCommands.includes(keep.command));
+});
+
+test("explicit pass mode emits JSON for Codex wrapper on staging, storage reads, and additive migrations", () => {
+  const env = { ...process.env, HOME: home, TWD_PROD_DB_GUARD_EXPLICIT_PASS: "1" };
+  for (const stdin of [
+    JSON.stringify({ tool_name: "mcp__codex_apps__supabase_staging_execute_sql", tool_input: { query: "drop table t" } }),
+    JSON.stringify({ tool_name: "mcp__codex_apps__supabase_production_list_storage_buckets", tool_input: {} }),
+    JSON.stringify({ tool_name: "mcp__codex_apps__supabase_production_apply_migration", tool_input: { query: "create table t (id int)" } }),
+  ]) {
+    const r = spawnSync("node", [GUARD], { input: stdin, env, encoding: "utf8" });
+    assert.equal(r.status, 0);
+    assert.deepEqual(JSON.parse(r.stdout), { pass: true });
+  }
 });
 
 test.after(() => rmSync(home, { recursive: true, force: true }));

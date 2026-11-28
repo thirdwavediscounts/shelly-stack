@@ -22,16 +22,7 @@ def blocks(message: dict) -> list[dict]:
     return content if isinstance(content, list) else []
 
 
-def problem(event: dict) -> str | None:
-    if event.get("stop_hook_active"):
-        return None
-    replies = turn(event["transcript_path"])
-    if not any(b.get("type") == "tool_use" for e in replies for b in blocks(e)):
-        return None
-    text = event.get("last_assistant_message")
-    if text is None:
-        texts = [b.get("text", "") for e in replies for b in blocks(e) if b.get("type") == "text"]
-        text = texts[-1] if texts else ""
+def check_reply(text: str) -> str | None:
     lines = [line for line in text.splitlines() if line.strip()]
     last = lines[-1] if lines else ""
     status_line = lines[-2] if len(lines) >= 2 and LAPTOP.match(last) and RUNNING.match(lines[-2]) else last
@@ -49,6 +40,19 @@ def problem(event: dict) -> str | None:
     return None
 
 
+def problem(event: dict) -> str | None:
+    if event.get("stop_hook_active"):
+        return None
+    replies = turn(event["transcript_path"])
+    if not any(b.get("type") == "tool_use" for e in replies for b in blocks(e)):
+        return None
+    text = event.get("last_assistant_message")
+    if text is None:
+        texts = [b.get("text", "") for e in replies for b in blocks(e) if b.get("type") == "text"]
+        text = texts[-1] if texts else ""
+    return check_reply(text)
+
+
 def main() -> None:
     try:
         reason = problem(json.load(sys.stdin))
@@ -58,4 +62,5 @@ def main() -> None:
         json.dump({"decision": "block", "reason": reason}, sys.stdout)
 
 
-main()
+if __name__ == "__main__":
+    main()

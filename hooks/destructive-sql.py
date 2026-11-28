@@ -164,10 +164,12 @@ def describe_do_body(body: str) -> list[str]:
     return found
 
 
-def read(path: str) -> str:
+def read(path: str, cwd: str = "") -> str:
+    target = Path(path)
+    if cwd and not target.is_absolute():
+        target = Path(cwd) / target
     try:
-        with open(path) as f:
-            return f.read()
+        return target.read_text()
     except OSError:
         return ""
 
@@ -202,26 +204,29 @@ def segment_psql_start(args: list[str]) -> int | None:
     return None
 
 
-def upstream_sql(args: list[str]) -> list[str]:
+def upstream_sql(args: list[str], cwd: str = "") -> list[str]:
     if not args:
         return []
     prog = Path(args[0]).name
     if prog in ("echo", "printf"):
         return [" ".join(a for a in args[1:] if not a.startswith("-"))]
     if prog == "cat":
-        return [read(a) for a in args[1:] if not a.startswith("-")]
+        return [read(a, cwd) for a in args[1:] if not a.startswith("-")]
     return []
 
 
 def sql_from(event: dict) -> str | None:
     tool, data = event.get("tool_name", ""), event.get("tool_input", {})
     if tool.endswith(("_execute_sql", "_apply_migration")):
+        if "staging" in tool.lower():
+            return None
         return data.get("query", "")
     if tool != "Bash":
         return None
     cmd = data.get("command", "")
     if not re.search(r"\bpsql\b", cmd):
         return None
+    cwd = str(event.get("cwd") or "")
     segments = tokenize_command(cmd)
     chunks: list[str] = []
     heredoc = re.findall(r"<<-?\s*'?(\w+)'?\n(.*?)\n\1", cmd, re.S)
@@ -244,20 +249,19 @@ def sql_from(event: dict) -> str | None:
         chunks.extend(a.split("=", 1)[1] for a in args if a.startswith("--command="))
         files = [args[i + 1] for i, a in enumerate(args[:-1]) if a in ("-f", "--file", "<")]
         files.extend(a.split("=", 1)[1] for a in args if a.startswith("--file="))
-        chunks.extend(read(f) for f in files)
+        chunks.extend(read(f, cwd) for f in files)
         if prev_sep == "|" and idx > 0:
-            chunks.extend(upstream_sql(segments[idx - 1][0]))
+            chunks.extend(upstream_sql(segments[idx - 1][0], cwd))
     if not matched_non_staging:
         return None
     chunks.extend(body for _, body in heredoc)
     return "\n".join(c for c in chunks if c)
 
 
-def main() -> None:
-    event = json.load(sys.stdin)
+def describe_event(event: dict) -> tuple[str | None, str | None]:
     sql = sql_from(event)
     if not sql:
-        return
+        return None, None
     found: list[str] = []
     for raw, masked, do_bodies in split_statements_and_do_bodies(sql):
         if do_bodies:
@@ -268,8 +272,15 @@ def main() -> None:
         if d := describe(raw, masked):
             found.append(d)
     if not found:
+        return sql, None
+    return sql, "This will " + ", and ".join(dict.fromkeys(found)) + "."
+
+
+def main() -> None:
+    event = json.load(sys.stdin)
+    sql, sentence = describe_event(event)
+    if not sentence:
         return
-    sentence = "This will " + ", and ".join(dict.fromkeys(found)) + "."
     reason = check(event, sql, sentence) if "turn_id" in event else sentence
     if reason is None:
         return
@@ -285,4 +296,5 @@ def main() -> None:
     )
 
 
-main()
+if __name__ == "__main__":
+    main()

@@ -63,6 +63,13 @@ function decide(permissionDecision, reason) {
   });
 }
 
+const CODEX_EXPLICIT_PASS = process.env.TWD_PROD_DB_GUARD_EXPLICIT_PASS === "1";
+
+function pass() {
+  if (CODEX_EXPLICIT_PASS) process.stdout.write('{"pass":true}');
+  process.exit(0);
+}
+
 let input;
 process.on("uncaughtException", (err) => {
   decide("ask", `prod-db-guard: the guard crashed (${err?.message ?? err}). Review the call, then approve to run.`);
@@ -76,7 +83,12 @@ try {
 }
 
 const tool = String(input.tool_name || "");
-const shortTool = tool.split("__").pop() || "";
+const parts = tool.split("__");
+const rawServer = parts[1] || "";
+const lastPart = parts.at(-1) || "";
+const codexApp = rawServer === "codex_apps" ? /^(supabase_(?:production|staging))_(.+)$/.exec(lastPart) : null;
+const server = codexApp ? codexApp[1] : rawServer;
+const shortTool = codexApp ? codexApp[2] : lastPart;
 const ti = input.tool_input || {};
 const sql = String(ti.query ?? ti.sql ?? "");
 
@@ -84,14 +96,13 @@ const sql = String(ti.query ?? ti.sql ?? "");
 // prod unless the server is a known staging one (fail closed).
 const PROD_REF = "womayabywfxycbvqxatf";
 const STAGING_SERVERS = new Set(["supabase-staging", "88f19cf8-3c27-4155-b68e-81416b93b810"]);
-const server = tool.split("__")[1] || "";
 const targetsProd =
   ti.project_id !== undefined
     ? ti.project_id === PROD_REF
     : !STAGING_SERVERS.has(server) && !/staging/i.test(server);
 if (!targetsProd) {
   log(`${tool} mode=${input.permission_mode ?? "unknown"} decision=pass (not prod)`);
-  process.exit(0);
+  pass();
 }
 
 // Prod tools that only ever read — let them through untouched.
@@ -100,16 +111,18 @@ const READONLY_TOOLS = new Set([
   "get_publishable_keys",
   "get_advisors",
   "get_edge_function",
+  "get_storage_config",
   "list_tables",
   "list_extensions",
   "list_migrations",
   "list_edge_functions",
   "list_branches",
+  "list_storage_buckets",
   "generate_typescript_types",
   "search_docs",
   "query_logs",
 ]);
-if (READONLY_TOOLS.has(shortTool)) process.exit(0);
+if (READONLY_TOOLS.has(shortTool)) pass();
 
 // Branch lifecycle ops that would wipe/roll prod — never approvable.
 const CATASTROPHIC_TOOLS = new Set(["delete_branch", "reset_branch"]);
@@ -263,7 +276,7 @@ const askReason = catastrophic
 // Migrations keep the role's default timeout because index builds legitimately run long.
 if (shortTool === "apply_migration") {
   if (askReason) decide("ask", askReason);
-  process.exit(0); // additive changes only
+  pass();
 }
 
 // Ad-hoc SQL on the 2-core prod primary runs under a short statement_timeout. The MCP
