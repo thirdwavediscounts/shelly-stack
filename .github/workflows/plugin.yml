@@ -46,7 +46,6 @@ jobs:
           bash -n cloud/hooks/git-staleness-check.sh
           bash -n cloud/hooks/tailscale-up.sh
           bash -n cloud/hooks/db-tunnel.sh
-          node --check cloud/hooks/infisical-env.mjs
           node --check cloud/register-hooks.mjs
           sh -n skills/reflect/scripts/find-transcript.sh
           bash -n skills/show-me-your-work/scripts/log.sh

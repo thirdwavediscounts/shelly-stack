@@ -160,4 +160,29 @@ test("register-hooks drops the old guard command from a group it shares with ano
   assert.equal(commands.filter((c) => c.includes("prod-db-guard.mjs")).length, 1);
 });
 
+test("install removes retired infisical-env hook file and settings entry", () => {
+  const h = join(home, "retired-infisical");
+  mkdirSync(join(h, ".claude", "hooks"), { recursive: true });
+  const retiredFile = join(h, ".claude", "hooks", "infisical-env.mjs");
+  writeFileSync(retiredFile, "// old hook\n");
+  const keep = { type: "command", command: "echo keep-session-hook" };
+  const retiredCmd = { type: "command", command: "node ~/.claude/hooks/infisical-env.mjs" };
+  writeFileSync(
+    join(h, ".claude", "settings.json"),
+    JSON.stringify({
+      hooks: {
+        SessionStart: [{ hooks: [retiredCmd] }, { hooks: [retiredCmd, keep] }],
+      },
+    }),
+  );
+  execFileSync("bash", [join(KIT, "install.sh")], { env: { ...process.env, HOME: h } });
+
+  assert.throws(() => readFileSync(retiredFile));
+  const sessionStart = JSON.parse(readFileSync(join(h, ".claude", "settings.json"), "utf8")).hooks.SessionStart;
+  assert.ok(sessionStart.every((g) => g.hooks.length > 0));
+  const sessionCommands = sessionStart.flatMap((g) => g.hooks).map((x) => x.command);
+  assert.ok(!sessionCommands.some((c) => c.includes("infisical-env.mjs")));
+  assert.ok(sessionCommands.includes(keep.command));
+});
+
 test.after(() => rmSync(home, { recursive: true, force: true }));
