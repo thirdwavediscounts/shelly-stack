@@ -31,7 +31,7 @@ disallowed-tools: <tool name>  # optional; removes tools while the skill is acti
 
 Rules:
 
-- `description` is the only text Claude sees before deciding to load the skill. Put the triggers there ("Use for X, Y, or when the user says Z"), not a summary of the body. Quote it or use `description: >-` when punctuation or wrapping needs it. The skill listing truncates `description` plus `when_to_use` at 1,536 characters, so put the key use case first.
+- `description` is the only text the agent sees before deciding to load the skill. Put the triggers there ("Use for X, Y, or when the user says Z"), not a summary of the body. Quote it or use `description: >-` when punctuation or wrapping needs it. The skill listing truncates `description` plus `when_to_use` at 1,536 characters, so put the key use case first.
 - Set `user-invocable: false` and `disable-model-invocation: true` on every `principle-*` skill and on no other skill. `skills/shelly-mode/scripts/check_routing.py` fails CI otherwise. Antigravity reads only the second, and its skill list has a size budget that the principles would fill. Every other skill stays runnable by both the user and the agent. To keep a heavy skill from firing on casual turns, narrow its description to explicit requests and the skills that call it.
 - The client ignores a key it does not recognize without an error, so a misspelled key is a silent no-op. Other documented keys (`when_to_use`, `arguments`, `model`, `effort`, `context: fork` with `agent`, `hooks`, `paths`) are for special cases; the full table is in the client's skill docs.
 - `$ARGUMENTS` in the body is replaced with whatever the user typed after `/name`.

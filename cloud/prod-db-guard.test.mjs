@@ -57,6 +57,20 @@ const CASES = [
     'set "session_replication_role" = replica',
     "insert into t select cron.unschedule(1)",
     "insert into t values (pg_terminate_backend(1))",
+    "explain analyze delete from users where id = 1",
+    "explain (analyze, buffers) update users set role = 'admin' where id = 1",
+    'explain analyze update "public"."users" set role = \'admin\' where id = 1',
+    "explain analyze update only users set role = 'admin' where id = 1",
+    "explain analyze update users u set role = 'admin' where u.id = 1",
+    'with x as (select 1) update "public"."users" set role = \'admin\' where id = 1',
+    "create temp table x as select cron.unschedule('nightly')",
+    "create table x as select pg_terminate_backend(1)",
+    "create table x as (select cron.unschedule('nightly'))",
+    "create materialized view x as select cron.unschedule('nightly')",
+    "create materialized view x as (select pg_terminate_backend(1))",
+    "set local role = postgres",
+    "set role postgres",
+    "set session authorization postgres",
   ].map((q) => ["ask", q, sql(q)]),
   ...[
     "select distinct on (sku) sku, price from listings order by sku, created_at desc",
@@ -90,6 +104,12 @@ for (const [want, name, stdin] of CASES) {
 test("allowed ad-hoc SQL gets the 30s timeout prefix", () => {
   const { out } = run(sql("select 1"));
   assert.match(out.updatedInput.query, /^SET LOCAL statement_timeout = '30s';\nselect 1$/);
+});
+
+test("multi-statement unbounded delete keeps catastrophic warning even when a later statement has WHERE", () => {
+  const { out } = run(sql("delete from users; select 1 from sales where id = 1"));
+  assert.equal(out.permissionDecision, "ask");
+  assert.match(out.permissionDecisionReason, /CATASTROPHIC/);
 });
 
 test("install replaces the old guard entry, and the registered command blocks on failure", () => {
