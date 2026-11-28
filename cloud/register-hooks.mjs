@@ -10,7 +10,6 @@ const SUPABASE_WRITES =
 const hooks = [
   { event: "SessionStart", command: "bash ~/.claude/hooks/tailscale-up.sh" },
   { event: "SessionStart", command: "bash ~/.claude/hooks/git-staleness-check.sh" },
-  { event: "SessionStart", command: "node ~/.claude/hooks/infisical-env.mjs" },
   { event: "SessionStart", command: "bash ~/.claude/hooks/db-tunnel.sh" },
   {
     event: "PreToolUse",
@@ -20,15 +19,22 @@ const hooks = [
   },
 ];
 
-settings.hooks ??= {};
-for (const { event, matcher, command } of hooks) {
-  const script = `.claude/hooks/${command.match(/hooks\/([\w.-]+)/)[1]}`;
-  const stale = (h) => h.command !== command && h.command?.includes(script);
-  const groups = (settings.hooks[event] ?? []).flatMap((g) => {
-    if (!g.hooks?.some(stale)) return [g];
-    const kept = g.hooks.filter((h) => !stale(h));
+const retired = [{ event: "SessionStart", script: ".claude/hooks/infisical-env.mjs" }];
+const prune = (groups, drop) =>
+  groups.flatMap((g) => {
+    if (!g.hooks?.some(drop)) return [g];
+    const kept = g.hooks.filter((h) => !drop(h));
     return kept.length ? [{ ...g, hooks: kept }] : [];
   });
+
+settings.hooks ??= {};
+for (const { event, script } of retired) {
+  if (!settings.hooks[event]) continue;
+  settings.hooks[event] = prune(settings.hooks[event], (h) => h.command?.includes(script));
+}
+for (const { event, matcher, command } of hooks) {
+  const script = `.claude/hooks/${command.match(/hooks\/([\w.-]+)/)[1]}`;
+  const groups = prune(settings.hooks[event] ?? [], (h) => h.command !== command && h.command?.includes(script));
   settings.hooks[event] = groups;
   if (groups.some((g) => g.hooks?.some((h) => h.command === command))) continue;
   groups.push({ ...(matcher && { matcher }), hooks: [{ type: "command", command }] });

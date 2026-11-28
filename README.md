@@ -84,7 +84,7 @@ shelly-mode matches the task to a playbook and posts its steps as a checklist. I
 
 ## Claude Code cloud sessions
 
-Cloud sessions do not carry over local `~/.claude`. The cloud environment's setup script clones this repo and runs `cloud/install.sh`. It installs the production Supabase guard, the stale-checkout warning, the tailnet join for `ssh twd`, the app env files from Infisical, and the Postgres tunnel over `ssh twd`.
+Cloud sessions do not carry over local `~/.claude`. The cloud environment's setup script clones this repo and runs `cloud/install.sh`. It installs the production Supabase guard, the stale-checkout warning, the tailnet join for `ssh twd`, and the Postgres tunnel over `ssh twd`.
 
 ## Checks
 

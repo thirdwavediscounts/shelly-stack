@@ -10,10 +10,8 @@ ROOT="${CLAUDE_PROJECT_DIR:-$PWD}"
 LOG=/tmp/db-tunnel.log
 
 run() {
-  # Wait for tailscale-up.sh and infisical-env.mjs, which run alongside this hook.
   for _ in $(seq 1 60); do
-    tailscale --socket=/tmp/tailscaled.sock status >/dev/null 2>&1 \
-      && ls "$ROOT"/apps/*/.env.local >/dev/null 2>&1 && break
+    tailscale --socket=/tmp/tailscaled.sock status >/dev/null 2>&1 && break
     sleep 1
   done
   # host:port pairs from postgres URLs; prints no credentials.
