@@ -108,3 +108,27 @@ test("checks prose following a multi-backtick span and unmatched delimiters", ()
 	const unmatched = runPlan("Use ``unclosed: bad` here.\n", 1);
 	expect(unmatched.stderr).toContain("mid-sentence colon");
 });
+
+test("accepts custom lane counts for non-UI plans and rejects mismatched lane counts", () => {
+	const makeNonUi = (declared: number, actual: number) =>
+		validPlan.replace(
+			`**Verify, live.** ${rule} Ten lanes on \`example-model\` at the PR head\n` +
+				Array.from({ length: 10 }, (_, i) => `- [ ] Lane ${i + 1}. Save \`lane-${i + 1}.png\`. Pass when evidence exists.`).join("\n"),
+			`**Verify, live.** ${rule} ${declared} lanes on \`example-model\` at the PR head\n` +
+				Array.from({ length: actual }, (_, i) => `- [ ] Lane ${i + 1}. Save \`lane-${i + 1}.log\`. Pass when exit code is 0.`).join("\n"),
+		);
+	const directory = mkdtempSync(join(tmpdir(), "check-plan-nonui-"));
+	try {
+		const okFile = join(directory, "ok.md");
+		writeFileSync(okFile, makeNonUi(3, 3));
+		expect(spawnSync("node", [checker, okFile], { encoding: "utf8" }).status).toBe(0);
+
+		const badFile = join(directory, "bad.md");
+		writeFileSync(badFile, makeNonUi(3, 2));
+		const bad = spawnSync("node", [checker, badFile], { encoding: "utf8" });
+		expect(bad.status).toBe(1);
+		expect(bad.stderr).toContain("expected 1 to 3");
+	} finally {
+		rmSync(directory, { recursive: true, force: true });
+	}
+});
