@@ -11,9 +11,9 @@ Write the models file for the app you run in, `~/.config/shelly-stack/models-<ap
 
 ### 1. Detect available models
 
-Find your app and its file name in `<SHELLY_ROOT>/references/runtime.md` ("Find your app"). With no matching app, write the shared `models.md` in place of `models-<app>.md` everywhere below. Follow the **Models** line in its section to list the `<provider>/<model>` pairs it can run and each model's effort option and values. That list is the catalog. Use the option names and values it gives, never a guess.
+Find your app and its file name in `<SHELLY_ROOT>/references/runtime.md` ("Find your app"). With no matching app, write the shared `models.md` in place of `models-<app>.md` everywhere below. Follow the **Models** line in its runtime file to list the `<provider>/<model>` pairs it can run and each model's effort option and values. That list is the catalog. Use the option names and values it gives, never a guess.
 
-If your app's section has no **Models** line, only `inherit` is available. If you cannot list the models, ask the user to paste the models and effort levels they have. Never write a value you have not confirmed. `inherit` is always valid.
+If your app's runtime file has no **Models** line, only `inherit` is available. If you cannot list the models, ask the user to paste the models and effort levels they have. Never write a value you have not confirmed. `inherit` is always valid.
 
 ### 2. Load current state
 

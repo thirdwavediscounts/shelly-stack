@@ -89,6 +89,9 @@ main_transcripts_naming_exact_path() {
 }
 transcripts_started_in() {
 	find "$HOME/.claude/projects/$(slugify "$1")" -name '*.jsonl' 2>/dev/null
+	if [ -d "$HOME/.gemini/antigravity/brain" ]; then
+		grep -rlF -- "$1" "$HOME/.gemini/antigravity/brain"/*/.system_generated/logs/transcript.jsonl 2>/dev/null || true
+	fi
 }
 now=$(date +%s)
 

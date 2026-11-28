@@ -31,7 +31,7 @@ Spawn an investigator for every category that has a matching MCP. The goal is a 
 
 ### Discovery
 
-Before spawning investigators, list the available MCPs from the session's tool list. MCP tools are named `mcp__<server>__<tool>`, so the distinct `<server>` segments are the enabled MCP servers.
+Before spawning investigators, list the enabled MCP servers from the session's tool list or MCP server list (for example, the `<server>` segment in `mcp__<server>__<tool>` or the server names listed by your client).
 
 Map each available MCP to one evidence category:
 
