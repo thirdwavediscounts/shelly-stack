@@ -33,7 +33,7 @@ Skills name a role, never a model. Roles: `feature, refactoring`, `bug-fix`, `pe
 2. A role with no line in either file uses `inherit`.
 3. A value your app cannot run is unavailable. Say so and ask the user. Never switch provider or model on your own.
 4. Before a fan-out, list each stage and its role value in your reply so the user can stop it before spend.
-5. Effort: start from the role's value. Raise it one step for the hardest work, lower it for routine work. Pass it the way your app's runtime file says.
+5. Start with the role's effort. Raise it one step for the hardest work or lower it for routine work. When choosing effort for a code-writing delegate, use at least `medium` if the model supports it. Read-only helpers have no floor. Verification keeps the `swarm workers` value. Keep the model unchanged. For `inherit` or a model with no effort setting, pass no effort override. Pass the effort as your app's runtime file says. If the tool rejects an adjustment, report it. Retry with the role's value only if it meets the same floor.
 
 ## Find your app
 

@@ -27,6 +27,8 @@ Skip arena Phases C, D, and E. Adversaries find different failures, so the verdi
 
 ## Output
 
+After the reviewers finish, include all three sections together in the final reply. End with a line that starts with `Done:` and gives the result.
+
 - **Intent**: the restatement.
 - **Findings**: for each verified finding, the command, its output, how it breaks the intent, and the adversaries that found it. Say "no verified findings" when none survive.
 - **Dropped**: for each adversary, the count of dropped findings and why.

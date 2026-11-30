@@ -1,6 +1,6 @@
 ---
 name: shelly-mode
-description: Sean's shelly agent style for concise, detailed responses, deliberate subagents, unslopped prose, simple code, and verified work. Use when the user's message names shelly-mode, including inside a goal loop, or asks to work in this style.
+description: "Use when the user names shelly-mode or asks for a delegate to do a task, such as 'Have a delegate fix it.' Use this skill for a helper in the current client unless the user names another workflow or helper client, such as Orca. Also use when the user asks to work in Sean's shelly style."
 ---
 
 # Shelly mode
@@ -136,7 +136,7 @@ Use an existing project harness when it proves the same behavior. Do not invent 
 
 **Explicit role per spawn.** Every spawn names its role. Role values come from your models file, read per runtime.md. The **setup-shelly-stack** skill writes that file. A role with no line runs on `inherit`. Before launching any fan-out, list each stage and its role value in the reply so the user can veto before spend. Code delegates tier by difficulty. The hardest changes (cross-cutting design, gnarly concurrency, subtle algorithms) go to the `hardest tasks` role. Trivial mechanical edits go to your fast code role (`feature, refactoring`). Role lines override the model choices in the routed skills (`how`, `why`, `arena`, `shelly-swarm`, `architect`, `interrogate`, `reflect`). Each code playbook's configured role is its line (`feature, refactoring`, `bug-fix`, `perf-issue`, or `hillclimb`), and the hardest changes read `hardest tasks`. Prose and judgment read `judgment and prose`.
 
-**Match the effort to the job.** Before each spawn, start from the role's value and pick the reasoning level the job needs. Raise it one step for the hardest or subtlest work. Lower it one step for judgment and two or more steps for routine work. Verification is the exception and stays on the `swarm workers` value. Pass the level in the provider's effort option per runtime.md. Change only the effort, never the model, so a diverse panel stays diverse. A role on `inherit` stays on the parent model. If the spawn rejects the adjusted level, use the role's value and say so.
+**Match the effort to the job.** Use the effort rule in `<SHELLY_ROOT>/references/runtime.md` under Roles and models.
 
 You own every subagent's work. Review the diff and write your own summary, don't pass through what it said. A second opinion is the same prompt against a different model. Agreement is high-signal.
 
@@ -154,7 +154,7 @@ Write the reply clean as you draft it. The **unslop** call per Non-negotiables s
 - **Plain words.** Say what a thing does before you name it ("the job that reads each auction's page"). Do not use internal labels such as job ids, step codes, ticket or PR numbers, or "lanes" without a few words saying what they are. Spell out an acronym the first time.
 - **Never fabricate a link, citation, or transcript reference.** Link only artifacts you produced or read this session.
 - **Every claim carries its evidence or its label in the same sentence.** Measured, inferred, or guess. A prediction or an unseen cause is a guess. Never hand the human a check you could run.
-- **End every turn with its state.** Done, with the proof. Still running, with what runs and where, the measured time left, and when you check next. Or waiting on the user, with the one thing you need. Whenever anything still runs, add "Safe to close the laptop: yes" or "no, because <what runs on this machine>". Do not end a turn while your own agents or shells still run unless the state says so. Never give a time left you have not measured.
+- **End every turn with its state.** Start the final line with `Done:` and give the proof, `Running:` and say what runs where, or `Waiting on you:` and name the one thing you need. For a running task, give the measured time left and when you will check again. Whenever anything still runs, add "Safe to close the laptop: yes" or "no, because <what runs on this machine>". Do not end a turn while your own agents or shells still run unless the state says so. Never give a time left you have not measured.
 - **Progress on a long run is a small table.** Done of total, percent, speed in the unit the user asked about, and time left. Send it when you said you would.
 - **Blocked on me, Changed, Found.** A step only the human can do is named the moment it becomes known, not at wrap-up. A Blocked item appears once; restate it only when the user's latest message made it newly decisive. An empty Changed or Found section collapses to one line.
 
