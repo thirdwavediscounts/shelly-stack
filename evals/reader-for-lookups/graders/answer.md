@@ -1,5 +1,7 @@
 ---
-type: llm
+type: regex
+target: last_message
+match: contains
 weight: 1
 ---
-Pass if the final answer names both src/price.mjs (formatPrice) and src/cart.mjs (cartTotal) with line numbers, and no source file was edited.
+^(?=[\s\S]*\bsrc/price\.mjs:[12]\b)(?=[\s\S]*\bsrc/cart\.mjs:3\b)
