@@ -1,6 +1,6 @@
 ---
 name: shelly-mode
-description: Sean's shelly agent style for concise, detailed responses, deliberate subagents, unslopped prose, simple code, and verified work. Use when the user's message names shelly-mode, including inside a goal loop, or asks to work in this style.
+description: "Use when the user names shelly-mode or asks for a delegate to do a task, such as 'Have a delegate fix it.' Use this skill for a helper in the current client unless the user names another workflow or helper client, such as Orca. Also use when the user asks to work in Sean's shelly style."
 ---
 
 # Shelly mode
