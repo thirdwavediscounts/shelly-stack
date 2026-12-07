@@ -17,7 +17,7 @@ If your app's runtime file has no **Models** line, only `inherit` is available. 
 
 ### 2. Load current state
 
-If `~/.config/shelly-stack/models-<app>.md` exists, read it. Otherwise read the shared `~/.config/shelly-stack/models.md` if it exists. The file you read is the current state. Its `# budget` line and role values are the current choices. Otherwise start from the defaults in step 5. Drop any line whose role is not in step 5, such as `how critics`. It is from a retired role.
+If `~/.config/shelly-stack/models-<app>.md` exists, read it. Otherwise read the shared `~/.config/shelly-stack/models.md` if it exists. The file you read is the current state. Its `# budget` line and role values are the current choices. Otherwise start from the defaults in step 5. Drop any line whose role is not in step 5, such as `how critics`, `how explorer`, `why investigators`, `why synthesizer`, `reflect tooling`, or `reflect judgment, divergent, synthesizer`. It is from a retired role.
 
 ### 3. Budget, map, and confirm
 
@@ -62,12 +62,7 @@ perf-issue: inherit
 hillclimb: inherit
 judgment and prose: inherit
 hardest tasks: inherit
-how explorer: inherit
 how explainer: inherit
-why investigators: inherit
-why synthesizer: inherit
-reflect tooling: inherit
-reflect judgment, divergent, synthesizer: inherit
 arena runners: inherit
 arena cross-judge pool: inherit
 swarm workers: inherit
