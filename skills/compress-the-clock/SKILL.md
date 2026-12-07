@@ -1,6 +1,6 @@
 ---
 name: compress-the-clock
-description: "Get a result now that would otherwise take hours or days of waiting. Force the expiry on a copy of the state, replay past instances of the event, fit the boundary inside a short run, or force time at the scheduler. Use when you are about to schedule, defer, or date a check that waits on an expiry, a batch, a scheduler, or a later date, or when the user asks why a check has to wait. Also use for "tonight's run", "next run", "after the next run", "tomorrow's run", or holding work until another session, job, or shared resource is free. Not for waits on a human, a review, or a deploy you can watch finish."
+description: "Get a result now that would otherwise take hours or days of waiting. Force the expiry on a copy of the state, replay past instances of the event, fit the boundary inside a short run, or force time at the scheduler. Use when you are about to schedule, defer, or date a check that waits on an expiry, a batch, a scheduler, or a later date, or when the user asks why a check has to wait. Also use for tonight's run, next run, after the next run, tomorrow's run, or holding work until another session, job, or shared resource is free. Not for waits on a human, a review, or a deploy you can watch finish."
 ---
 
 # Compress the clock
