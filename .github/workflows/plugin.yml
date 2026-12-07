@@ -39,6 +39,12 @@ jobs:
           install: false
       - name: statechart
         run: skills/statechart/ci/check.sh
+      - uses: actions/cache@v4
+        with:
+          path: ~/.local/share/mise/installs/http-lean
+          key: lean-v4.34.1-${{ runner.os }}-${{ runner.arch }}
+      - name: statechart lean
+        run: skills/statechart/ci/check-lean.sh
       - name: cloud kit and shell scripts
         run: |
           bash -n cloud/install.sh
