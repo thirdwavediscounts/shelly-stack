@@ -5,6 +5,8 @@ import subprocess
 import sys
 from pathlib import Path
 
+import yaml
+
 ROOT = Path(__file__).resolve().parents[3]
 MODE = ROOT / "skills/shelly-mode"
 FRONTMATTER = re.compile(r"\A---\n(.*?)\n---\n", re.S)
@@ -36,6 +38,13 @@ def main() -> int:
     problems = []
 
     for name, body in skills.items():
+        try:
+            meta = yaml.safe_load(frontmatter(body))
+        except yaml.YAMLError as error:
+            problems.append(f"skills/{name}: frontmatter is not valid YAML: {str(error).splitlines()[0]}")
+        else:
+            if not isinstance(meta, dict) or not meta.get("name") or not meta.get("description"):
+                problems.append(f"skills/{name}: frontmatter needs a name and a description")
         if name.startswith("principle-") != bool(DISABLED.search(frontmatter(body))):
             problems.append(f"skills/{name}: only principle-* skills set disable-model-invocation: true, and every one of them does")
         if name.startswith("principle-") != bool(HIDDEN.search(frontmatter(body))):

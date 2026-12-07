@@ -7,6 +7,7 @@ Swap in the real paths, skills, and done checks. Informal wording works.
 - `use shelly-mode to read <thread>. restate the underlying issue in your own words, in plain english.`
 - `use in-your-own-words on <long or messy ask>`
 - `sharpen this prompt: <the prompt you're about to send>`
+- `reframe <what you're building, in your own words>`
 - `use shelly-mode to investigate why <symptom>. give me what we know, what data you used, and your best hypotheses. don't change any code yet.`
 - `use how to understand <subsystem>. then use why to find out why it broke recently.`
 - `recall my work on <topic> from last week, then read <issue>.`
@@ -35,6 +36,7 @@ Swap in the real paths, skills, and done checks. Informal wording works.
 ## Review and ship
 
 - `interrogate the whole branch, but skeptically. don't change anything yet. no nitpicks unless it's a real bug or regression.` Read the Dropped list too.
+- `use no-prose on <dir or repo>` audits agent-facing markdown, encodes enforceable rules in code and lints, and prunes the rest by blinded ablation.
 - `what is the blast radius of <change>` for a small diff you don't trust.
 - `use create-formal-verification-skill to prove <property> holds in <module>, even when <steps> interleave or retry.` After merges or refactors in that code: ask for the `maintain-formal-verification-skill` skill.
 - `use shelly-swarm to check every package under <dir> against its check script. one worker per package. one report.`

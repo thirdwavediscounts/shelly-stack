@@ -18,6 +18,7 @@ jobs:
         with:
           bun-version: "1.4.0"
       - run: python3 skills/ticket/scripts/test_lint_linear_text.py
+      - run: pip install pyyaml
       - run: python3 skills/shelly-mode/scripts/check_routing.py
       - run: python3 tests/check_agnostic.py
       - run: python3 hooks/test_hooks.py
@@ -31,15 +32,20 @@ jobs:
         working-directory: skills/shelly-mode/scripts
         run: |
           bash -n worktree-audit.sh
-          node --check check-plan.mjs
           bun install --frozen-lockfile
-          bun test watch-pr check-plan.test.ts
+          bun test watch-pr
           bun run typecheck
       - uses: jdx/mise-action@v5
         with:
           install: false
       - name: statechart
         run: skills/statechart/ci/check.sh
+      - uses: actions/cache@v4
+        with:
+          path: ~/.local/share/mise/installs/http-lean
+          key: lean-v4.34.1-${{ runner.os }}-${{ runner.arch }}
+      - name: statechart lean
+        run: skills/statechart/ci/check-lean.sh
       - name: cloud kit and shell scripts
         run: |
           bash -n cloud/install.sh

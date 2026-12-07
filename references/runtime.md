@@ -27,7 +27,7 @@ Write the brief as: the absolute path of the brief file to read first, `<SHELLY_
 
 ### Roles and models
 
-Skills name a role, never a model. Roles: `feature, refactoring`, `bug-fix`, `perf-issue`, `hillclimb`, `judgment and prose`, `hardest tasks`, `how explorer`, `how explainer`, `why investigators`, `why synthesizer`, `reflect tooling`, `reflect judgment, divergent, synthesizer`, `arena runners`, `arena cross-judge pool`, `swarm workers`, `architect runners`, `interrogate reviewers`, `reader`.
+Skills name a role, never a model. Roles: `feature, refactoring`, `bug-fix`, `perf-issue`, `hillclimb`, `judgment and prose`, `hardest tasks`, `how explainer`, `arena runners`, `arena cross-judge pool`, `swarm workers`, `architect runners`, `interrogate reviewers`, `reader`.
 
 1. Read the role's line from your app's models file, `~/.config/shelly-stack/models-<app>.md`. `<app>` is the file name "Find your app" gives your app. If that file has no line for the role, read the shared `~/.config/shelly-stack/models.md`. These two files are "your models file" in every skill. Each line is `<role>: <value>`. A value is `inherit` (the parent's provider and model) or `<provider>/<model>` followed by optional `key=value` options, for example `claudeAgent/claude-opus-5-5 effort=high` or `codex/gpt-6.2-sol reasoningEffort=xhigh`. Panel roles hold a comma-separated list, and one helper runs per entry.
 2. A role with no line in either file uses `inherit`.

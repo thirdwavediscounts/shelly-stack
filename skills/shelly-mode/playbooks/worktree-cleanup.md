@@ -7,6 +7,8 @@
 5. Prune the confirmed set. Per path, `git worktree remove --force <path>`. If the dir survives on ignored build artifacts, `rm -rf` it, then `git worktree prune`. Branch refs survive, so no commits are lost. Confirm with `df -h /` and re-list.
 6. Simulators and other reclaimers. Simulators are usually the next-biggest win. `xcrun simctl --set testing delete all` (XCTestDevices clones), `xcrun simctl delete unavailable`, and `xcrun simctl runtime list` then `runtime delete <id>` for old runtimes. More when needed: Xcode `DerivedData` and `iOS DeviceSupport`, package caches (pnpm, uv, brew, yarn). Clear only caches the user has not said to keep.
 
+**Machine cleanup.** When the user asks to clean the whole machine or remove an app, not only worktrees, start a disk question with a full sorted `du` (`du -sh ~/* ~/.[!.]* 2>/dev/null | sort -h`). Search every place an app leaves files: `~/Library` (Application Support, Caches, Preferences, LaunchAgents, Group Containers), `/Library`, `~/.config`, `~/.local`, dotfolders in `~`, brew, global npm, uv, pipx, shell rc files, and sqlite and plist files. The reply lists each place searched. Steps 4 and 5 gates still apply.
+
 This is the one playbook that deletes user state with no code review to catch a slip, so the gates above are the review.
 
 **Reply:** `df -h /` before and after with space reclaimed, the worktrees pruned, and a one-line reason for each held back (in-use by which chat, or uncommitted work).
