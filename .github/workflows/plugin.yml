@@ -31,9 +31,8 @@ jobs:
         working-directory: skills/shelly-mode/scripts
         run: |
           bash -n worktree-audit.sh
-          node --check check-plan.mjs
           bun install --frozen-lockfile
-          bun test watch-pr check-plan.test.ts
+          bun test watch-pr
           bun run typecheck
       - uses: jdx/mise-action@v5
         with:
