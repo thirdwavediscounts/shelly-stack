@@ -18,6 +18,7 @@ jobs:
         with:
           bun-version: "1.4.0"
       - run: python3 skills/ticket/scripts/test_lint_linear_text.py
+      - run: python3 skills/no-comments/scripts/test_comment_lines.py
       - run: pip install pyyaml
       - run: python3 skills/shelly-mode/scripts/check_routing.py
       - run: python3 tests/check_agnostic.py
