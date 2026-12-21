@@ -1,6 +1,8 @@
 ---
 name: shelly-agent
 description: Delegate for code-writing and helper tasks spawned during a shelly-mode run. Use for delegates, not as the runner for shelly-mode itself. The lead picks the model and effort on each spawn. Spawn a fresh shelly-agent for each new task. Reads shelly-mode's SKILL.md in full before any work. Substituting a general-purpose agent skips that read and drifts.
+mainAgent: false
+subagent: false
 ---
 
 # Shelly agent

@@ -38,70 +38,7 @@ End the body with the attribution line your instructions give, if any.
 
 ## Summary
 
-Pick the smallest view that makes the point clear. Use two only when one cannot. Place each view next to the sentence it supports. Show only the calls, files, props, states, and boundaries a reviewer needs.
-
-- Logic or an algorithm as pseudocode:
-
-```text
-on(save)
-  if content is unchanged
-    return cached result
-  write new content
-  return fresh result
-```
-
-- Runtime control flow as a call tree:
-
-```text
-submitForm
-  createSession
-    persistPrompt
-    launchAgent
-  navigateToSession
-```
-
-- UI structure as a component tree, with the state and module boundaries that matter:
-
-```text
-<SessionPage> (apps/example/src/routes/session.tsx)
-  useSessionEvents()
-  <SessionToolbar>
-    <RunSkillButton> (packages/ui)
-```
-
-- File ownership or a broad refactor as a shallow file tree:
-
-```text
-src/
-├── commands/       # parses user actions
-├── sessions/       # owns session state
-└── transport/      # sends API requests
-```
-
-- Data moving between parts, such as the app, Supabase, and an Argus job, as a Mermaid sequence diagram:
-
-```mermaid
-sequenceDiagram
-    participant UI
-    participant DB as Supabase
-    participant Job as Argus job
-    UI->>DB: insert request row
-    Job->>DB: poll and claim row
-    Job-->>DB: write result
-```
-
-- A `diff` sketch when the point is what changes in a shape that already exists. Match the sketch to the topic: a call tree, a component tree, a file tree, or a control flow.
-
-```diff
- on(save)
--  write content
-+  if content is unchanged
-+    return cached result
-+  write new content
-+  invalidate cache
-```
-
-- The whole block when most of it is new, when cut context would hide ownership or order, or when the reviewer needs a copyable target shape.
+Pick the smallest view that makes the point clear (pseudocode, call tree, component tree, shallow file tree, `diff` sketch, or Mermaid sequence diagram). Use two only when one cannot. Show only the calls, files, props, states, and boundaries a reviewer needs.
 
 ## Evidence
 

@@ -1,22 +1,16 @@
 ---
 name: principle-experience-first
-description: "Apply when product, UX, or feature-scope tradeoffs come up. Choose user delight over implementation convenience; ship fewer polished features over more rough ones."
+description: "Apply when product, UX, or feature-scope tradeoffs come up. State who uses it and what they decide, prototype competing options before committing, and compare screenshots against named references."
 user-invocable: false
 disable-model-invocation: true
 ---
 
 # Experience First
 
-When implementation convenience conflicts with user delight, choose delight.
+Optimize for the person who consumes the work (the end user for UI, the caller for a library or internal API, or the next maintainer).
 
-- Every feature, control, and option must be justified
-- Ship less, ship better (polished experience with three features beats rough one with ten)
 - Before you draw, write who looks at it and what they decide from it
+- Every feature, control, and option must earn its place in the core workflow
+- When a UI interaction, architecture choice, or feel-dependent decision has no codebase precedent, build 2-3 competing throwaway sketches or prototypes and compare them side by side before committing
 - When the user names a reference, copy it, then screenshot yours and compare before you show it
-- Prototype before committing (design decisions are cheaper in throwaway HTML than production code)
-- Get the details right (transitions, alignment, spacing, feedback, error states)
-- Tighten the core loop (every feature should serve the central workflow or get out of the way)
-
-The user is whoever consumes the work. For a UI that is the end user. For a library or an internal API it is the colleague who imports it. The engineer who maintains the code next is a user too. Weigh their experience the same way, and explain impact from their perspective.
-
-Foundations should serve the experience. Foundational thinking governs the *sequence* of work. This principle governs the *target*.
+- Explain impact from the consumer's perspective before implementation details

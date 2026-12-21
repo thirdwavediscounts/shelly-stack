@@ -5,7 +5,7 @@ description: Author or edit a SKILL.md. Use for "create a skill", "write a skill
 
 # Create skill
 
-shelly-stack bundles this skill because most clients have no built-in. It sets the file shape; the **unslop** and **technical-writing** skills set the prose.
+shelly-stack bundles this skill because most clients have no built-in. It sets the file shape; the **unslop** skill sets the prose.
 
 ## Placement
 
@@ -38,7 +38,7 @@ Rules:
 
 ## Body
 
-Write for an agent that will follow it under load, per the **technical-writing** skill:
+Write for an agent that will follow it under load, per the **unslop** skill:
 
 - Lead with what the skill does and when. One paragraph.
 - Use a numbered list where order matters or only one sequence is safe (destructive commands, auth, deploys), each step ending in a checkable state. For judgment work, state the outcome, the constraints, and how to verify. Name the action (spawn a helper, ask the user, run a command) and the model role when a step delegates.

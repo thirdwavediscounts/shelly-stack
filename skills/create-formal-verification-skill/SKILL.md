@@ -1,6 +1,6 @@
 ---
 name: create-formal-verification-skill
-description: "Generate a project-local skill that formally verifies the code where a bug costs the most and tests reach the least, in any language, with whichever verification tool fits. Use for \"model-check this race\", \"prove this invariant\", or when concurrency, retries, state machines, parsers, or unsafe code need more than tests."
+description: "Generate or maintain a project-local formal verification skill (such as a TLA+ model) for code where a bug costs the most and tests reach the least. Use for \"model-check this race\", \"prove this invariant\", or \"is the model still true to the code\"."
 ---
 
 # Create a formal verification skill
@@ -39,4 +39,14 @@ Follow the generated skill once, as the next agent would, on a scratch change th
 
 ## Hand off
 
-Tell the user what you verified, which tool you used and why, the bounds, what the check found in plain words, how to run it, and what it does not cover. Suggest a second target only if you found a close one. Point the user at the **maintain-formal-verification-skill** skill for bringing the verification back in line after changes that did not recheck it.
+Tell the user what you verified, which tool you used and why, the bounds, what the check found in plain words, how to run it, and what it does not cover. Suggest a second target only if you found a close one.
+
+## Maintain an existing formal verification skill
+
+When asked whether a model is still true to the code after merges or refactors, edit only the verification files and skill (never product code unless asked):
+
+1. **Run as-is** to establish the baseline.
+2. **Diff covered code** from the recorded sync commit to HEAD (including renamed, split, or new paths writing guarded state). Classify each change as: no effect, verification drift, intended promise change (cite evidence), or possible bug.
+3. **Update from code, not from the result.** Keep one indivisible code step as one model step. Never weaken a property to make it pass.
+4. **Rerun and judge:** on pass, inject a scratch break to confirm the check can still fail, then drop the break. On fail, replay the counterexample against real code to distinguish model drift from a real code bug.
+5. **Update the sync commit** and report outcome (`in sync`, `updated`, `bug`, or `blocked`) in a PR separate from any product fix.

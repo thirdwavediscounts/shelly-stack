@@ -17,7 +17,7 @@ If your app's runtime file has no **Models** line, only `inherit` is available. 
 
 ### 2. Load current state
 
-If `~/.config/shelly-stack/models-<app>.md` exists, read it. Otherwise read the shared `~/.config/shelly-stack/models.md` if it exists. The file you read is the current state. Its `# budget` line and role values are the current choices. Otherwise start from the defaults in step 5. Drop any line whose role is not in step 5, such as `how critics`, `how explorer`, `why investigators`, `why synthesizer`, `reflect tooling`, or `reflect judgment, divergent, synthesizer`. It is from a retired role.
+If `~/.config/shelly-stack/models-<app>.md` exists, read it. Otherwise read the shared `~/.config/shelly-stack/models.md` if it exists. Its `# budget` line and role values are the current choices. Otherwise start from the defaults in step 5. Drop any line whose role is not in step 5.
 
 ### 3. Budget, map, and confirm
 
@@ -81,11 +81,3 @@ arena runners: <providerA>/<model-1> effort=xhigh, <providerB>/<model-3> reasoni
 ### 6. Confirm
 
 Tell the user which file was written and that it applies only in this app. Skills read it each time they spawn a helper, so it applies from the next spawn. Re-running this skill updates it.
-
-### 7. Offer a verification skill (optional)
-
-Check whether the project has a way to drive the real app for proof (a `verify-*` skill, or an existing harness). If not, offer once: "want a project-local verification skill, so agents can drive the app the way a user does and prove changes work? I can generate one with the create-verification-skill skill." On yes, load the **create-verification-skill** skill. On no, move on without pushing.
-
-### 8. Offer a formal verification skill (optional)
-
-Check whether the project already has a formal verification skill (a project skill that runs a model checker, a proof, or another verifier against the code). If not, offer once: "want a formal verification skill, so agents can prove a key property of your code holds in every case in scope, not only the cases tests reach? I can generate one with the create-formal-verification-skill skill." On yes, load the **create-formal-verification-skill** skill. On no, move on without pushing.

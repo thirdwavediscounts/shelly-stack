@@ -7,7 +7,12 @@ from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
 RUNTIME_DIR = ROOT / "references/runtime"
-FILES_THAT_MAY_NAME_CLIENTS = {ROOT / "references/runtime.md", ROOT / "README.md", ROOT / "agents/shelly-agent.md"}
+FILES_THAT_MAY_NAME_CLIENTS = {
+    ROOT / "references/runtime.md",
+    ROOT / "README.md",
+    ROOT / "agents/shelly-agent.md",
+    ROOT / "agents/shelly-agent-agy/agent.md",
+}
 CLIENT_EVAL_DIR = "evals"
 BANNED = [
     (r"subagent_type", "agent type: name a role and a brief instead"),

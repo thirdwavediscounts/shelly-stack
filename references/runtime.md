@@ -39,13 +39,11 @@ Skills name a role, never a model. Roles: `feature, refactoring`, `bug-fix`, `pe
 
 Check in this order. Read only the runtime file for the first app that matches.
 
-0. **OpenBot** (no file name of its own): you have tools from the `openbot` MCP server (for example `mcp__openbot__send_message`, shown as `openbot.send_message` in some apps). Read `runtime/openbot.md`, then keep checking the list below for the app OpenBot runs you in (Claude Code, Codex, or Antigravity). Use that app's runtime file and models file for helpers. Where the two disagree, `runtime/openbot.md` wins.
 1. **T3 Code** (file name `t3`): you have a `delegate_task` tool. Read `runtime/t3.md`.
-2. **Orca** (file name `orca`): your shell has `ORCA_TERMINAL_HANDLE` set (`printenv ORCA_TERMINAL_HANDLE`). Orca sets it in every terminal it runs, and its worker commands need it. Read `runtime/orca.md`.
-3. **Claude Code**, CLI or desktop (file name `claude`): you have an `Agent` tool. Read `runtime/claude.md`.
-4. **Codex** (file name `codex`): you have a `spawn_agent` tool. Read `runtime/codex.md`.
-5. **Antigravity**, Gemini (file name `antigravity`): you have an `invoke_subagent` tool. Read `runtime/antigravity.md`.
-6. **None of these:** do each helper step yourself, in order, and say it ran without an independent helper. Read only the shared models file.
+2. **Claude Code**, CLI or desktop (file name `claude`): you have an `Agent` tool. Read `runtime/claude.md`.
+3. **Codex**, CLI or desktop (file name `codex`): you have a `spawn_agent` tool. Read `runtime/codex.md`.
+4. **Antigravity**, CLI or desktop (file name `antigravity`): you have an `invoke_subagent` tool. Read `runtime/antigravity.md`.
+5. **None of these:** do each helper step yourself, in order, and say it ran without an independent helper. Read only the shared models file.
 
 Every app follows the shared rules below.
 
@@ -60,7 +58,7 @@ Every app follows the shared rules below.
 
 ### Reviewers in a worktree
 
-- `isolation: "worktree"`, Antigravity's `Workspace: "branch"`, and Orca's `new-child` start from the last commit, so uncommitted edits are missing. Commit the work to a local branch first (a `sean/*` or scratch branch, not pushed), then spawn. Never make a helper's checkout by hand.
+- `isolation: "worktree"` and Antigravity's `Workspace: "branch"` start from the last commit, so uncommitted edits are missing. Commit the work to a local branch first (a `sean/*` or scratch branch, not pushed), then spawn. Never make a helper's checkout by hand.
 - Before the spawn, record the real checkout's `git rev-parse HEAD`, `git branch --show-current`, and `git status --porcelain`. Tell the reviewer to work only in its own worktree and to leave untracked repro files there, never commits or edits to tracked files.
 - When it returns, run `git -C <its worktree> status --porcelain --untracked-files=no` and `git -C <its worktree> log <base>..HEAD`. Both must be empty. Then rerun the three reads on the real checkout. They must match. If anything differs, discard the review, report the breach, and restore or remove what it changed.
 - Never call a writable helper read-only because its brief says so.

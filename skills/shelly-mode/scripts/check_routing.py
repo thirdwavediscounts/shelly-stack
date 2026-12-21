@@ -49,7 +49,7 @@ def main() -> int:
             problems.append(f"skills/{name}: only principle-* skills set disable-model-invocation: true, and every one of them does")
         if name.startswith("principle-") != bool(HIDDEN.search(frontmatter(body))):
             problems.append(f"skills/{name}: only principle-* skills set user-invocable: false, and every one of them does")
-        if name.startswith("principle-"):
+        if name.startswith("principle-") or name == "shelly-mode":
             continue
         if not re.search(rf"(shelly-stack:|\*\*|`/?|(?<![\w/-])/){re.escape(name)}\b(?!-)", routes):
             problems.append(f"skills/{name}: no trigger in shelly-mode or a playbook")
@@ -66,6 +66,8 @@ def main() -> int:
     tracked = subprocess.run(["git", "ls-files"], cwd=ROOT, capture_output=True, text=True, check=True).stdout.split()
     for rel in tracked:
         if Path(rel).suffix not in (".md", ".yaml", ".sh", ".py", ".mjs", ".ts"):
+            continue
+        if not (ROOT / rel).exists():
             continue
         for n, line in enumerate(text(ROOT / rel).splitlines(), 1):
             for name in SKILL_REF.findall(line):

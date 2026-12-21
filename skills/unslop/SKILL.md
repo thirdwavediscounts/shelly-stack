@@ -1,6 +1,6 @@
 ---
 name: unslop
-description: "Cut AI tells from prose before it ships: replies, docs, PR text, commit bodies, and Linear text. Use when drafting or reviewing any of these."
+description: "Cut AI tells from prose and structure technical docs before they ship: replies, docs, RFCs, readmes, PR text, commit bodies, and Linear text. Use when drafting or reviewing any of these."
 ---
 
 # Unslop
@@ -31,9 +31,12 @@ Rule numbers are stable ids that other skills cite. A removed rule leaves a gap.
 25. No generic conclusions. State specific plans or facts.
 26. No abstract metaphor nouns: substrate, wedge, vector, nexus, primitive, harness, surface, scaffolding, paradigm, ratchet, north star, flywheel. Use the concrete word.
 27. Say what it does, not how it feels. Name the mechanism or the number. Cut a sentence that could appear unchanged in another project's docs.
-28. One idea per sentence. Split a sentence the reader has to reread.
-29. Active voice. Name the actor unless it is unknown or doesn't matter.
-30. Cut adverbs or use a stronger verb. Give the number.
-31. Use the plain word: "use", not "utilize" or "leverage".
-32. No metaphor, aphorism, personified code, or figurative verb where a literal phrase exists. "A dial worth turning" becomes "a parameter worth varying".
-33. Write whole sentences with their articles and verbs. Spell out arrows and abbreviations.
+
+## Pick one doc mode (Diátaxis)
+
+For docs, RFCs, and readmes, pick one mode per document and split instead of mixing:
+
+- **Tutorial (learning by doing):** state what the reader builds and what each step shows.
+- **How-to (steps to a goal):** direct commands, assume competence, condition before instruction.
+- **Reference (lookup facts):** dry, complete, mirror the structure of the thing described.
+- **Explanation (understanding and why):** context, design decisions, constraints, alternatives.

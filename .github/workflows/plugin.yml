@@ -22,7 +22,6 @@ jobs:
       - run: pip install pyyaml
       - run: python3 skills/shelly-mode/scripts/check_routing.py
       - run: python3 tests/check_agnostic.py
-      - run: python3 hooks/test_hooks.py
       - name: wizard template
         run: |
           sudo apt-get update -qq
@@ -41,19 +40,7 @@ jobs:
           install: false
       - name: statechart
         run: skills/statechart/ci/check.sh
-      - uses: actions/cache@v4
-        with:
-          path: ~/.local/share/mise/installs/http-lean
-          key: lean-v4.34.1-${{ runner.os }}-${{ runner.arch }}
-      - name: statechart lean
-        run: skills/statechart/ci/check-lean.sh
-      - name: cloud kit and shell scripts
+      - name: shell scripts
         run: |
-          bash -n cloud/install.sh
-          bash -n cloud/hooks/git-staleness-check.sh
-          bash -n cloud/hooks/tailscale-up.sh
-          bash -n cloud/hooks/db-tunnel.sh
-          node --check cloud/register-hooks.mjs
           sh -n skills/reflect/scripts/find-transcript.sh
           bash -n skills/show-me-your-work/scripts/log.sh
-          node --test cloud/prod-db-guard.test.mjs

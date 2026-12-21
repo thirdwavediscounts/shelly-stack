@@ -1,20 +1,20 @@
 ---
 name: how
-description: "Use for \"how does X work\", code walkthroughs before changing something, and placement / ownership / layering questions (\"where should this live\", \"which package owns this\", \"is this the right layer\"). Explains subsystem architecture, runtime flow, onboarding mental models. Use why for motivation."
+description: "Explain how a subsystem works, why it was built that way, or teach a body of work plainly. Use for 'how does X work', 'why we picked Y', 'teach me this', placement/ownership questions, design rationale, or code walkthroughs."
 ---
 
 # How
 
-Explore the codebase to answer "how does X work?" questions.
+Explain how code works, why it is built that way, or teach a subsystem plainly so the reader can work in it.
 
 If the scope is ambiguous, state your interpretation and explore. The user can redirect.
 
-## 1. Explain
+## Modes
 
-Spawn one read-only helper with the reader brief, per `<SHELLY_ROOT>/references/runtime.md`, on the `how explainer` role from your models file. If that value is unavailable, say so and ask the user. The helper explores and explains in one pass. Give it the user's question and this brief:
+- **How (runtime behavior & architecture):** Explain structure, data flow, ownership, and mental models from the current code. For a 1-2 file lookup, read the files yourself and cite `file:line`. For a full subsystem walkthrough, spawn one read-only helper with the reader brief (per `<SHELLY_ROOT>/references/runtime.md`) on the `how explainer` role.
+- **Why (rationale & history):** Answer from the record, not guesses: read the commits and PR discussions that introduced the target and each later change. Cite what the authors wrote, mark inferences as inferences, and say what the record does not answer.
+- **Teach (guided understanding):** Combine how and why in plain spoken English at the user's pace. Start with a plain 1-2 sentence definition, tie it to the code in front of you, and stop to let the user ask for deeper layers. For 3+ moving parts, build up a short series of Mermaid diagrams one piece at a time instead of one giant diagram at the end.
 
-> You are writing an architectural explanation for a senior engineer. Explore the codebase and write an explanation that a senior engineer unfamiliar with this area could read and walk away with a solid mental model. They should understand the architecture well enough to start working in it confidently. You have read-only access to the codebase.
+## Reply
 
-## 2. Present
-
-Present the helper's output. Light edits for clarity or context from the conversation are fine. Do not substantially rewrite it.
+Lead with the main point, then the plain explanation with citations (`file:line`, commit hashes, PRs). Never write a report about what you did.

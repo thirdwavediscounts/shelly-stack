@@ -1,6 +1,6 @@
 ---
 name: create-verification-skill
-description: "Generate a project-local verification skill that drives your app the way a user does, for any language, framework, or platform. Use for \"make a control skill for this repo\", or when a project has no scripted way to prove UI/CLI/service behavior."
+description: "Generate or audit a project-local verification skill that drives your app the way a user does. Use for \"make a control skill for this repo\", \"audit the verify skill\", or when a project needs or has a drifting verify-<app> skill."
 ---
 
 # Create a verification skill
@@ -38,6 +38,11 @@ Create `.agents/skills/verify-<app>/features/README.md` plus one file per user-f
 
 Run its own instructions end to end once: launch, doctor, drive ONE mapped feature (one is enough; the map exists so later runs can cover the rest), capture evidence, clean up. After cleanup, confirm the evidence still exists at the named location. A cleanup that eats the proof fails this step. Fix what fails, and run the generated cleanup after every failed iteration too, so broken attempts don't strand processes and ports. A generated skill that was never executed is a draft, not a deliverable. If you proved it in a stand-in for the real target (a container in place of a fresh VM, a local stack in place of a remote one), list every setup step the stand-in did that the target will not. Those steps stay unverified until a run on the real target covers them.
 
-## 5. Offer the maintenance loop
+## 5. Maintain an existing verification skill
 
-Point the user at the **maintain-verification-skill** skill for keeping the map honest as the app changes. Suggest a cadence only if they ask.
+When asked to audit or update an existing `verify-<app>` skill, edit only its directory (`SKILL.md`, `features/`, and its harness scripts). Never edit product code.
+
+1. **Index hygiene:** reconcile `features/README.md` against the feature files (fix missing, extra, or dead entries).
+2. **Source wave:** spawn one read-only helper per feature file to check current source for doc drift and return one live recipe. Sweep recent churn for unmapped user-facing surfaces.
+3. **Live pass:** health-check (`doctor`), drive every mapped feature live, confirm evidence survives teardown, and clean up failed-iteration residue. Re-drive any harness fix live before shipping.
+4. **Triage and finish:** fix doc drift and harness gaps in one PR; report real product bugs separately without papering over them. Report outcome (`clean`, `changed`, or `blocked`).
