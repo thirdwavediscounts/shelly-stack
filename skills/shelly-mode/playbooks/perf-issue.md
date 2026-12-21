@@ -11,7 +11,7 @@
    5. Do it when they're not looking.
    6. Do it concurrently.
    7. Do it cheaper.
-3. **Fix and verify.** Load `architect` if types, exported signatures, or module boundaries change (`skip: one function body` otherwise). Implement (or delegate on `perf-issue` / `hillclimb`), verify each attempt before the next (`../../principle-sequence-verifiable-units/SKILL.md`), and compare post-fix against baseline.
+3. **Fix and verify.** Load `architect` if types, exported signatures, or module boundaries change (`skip: one function body` otherwise). Implement (or delegate on `perf-issue`), verify each attempt before the next (`../../principle-sequence-verifiable-units/SKILL.md`), and compare post-fix against baseline.
    - **Hillclimb mode (iterative optimization against a target):** run a loop of one hypothesis per iteration, keep and commit only measured wins, revert misses, and log each round with `show-me-your-work`.
 4. **Cite and ship.** Include before/after numbers and artifact paths in the PR. Run **Opening a PR**.
 

@@ -28,7 +28,7 @@ If `~/.config/shelly-stack/models-<app>.md` exists, read it. Otherwise read the 
 - `medium, high reasoning`
 - `small, medium reasoning`
 
-**(b) Apply it.** Build the working table from the defaults. On a re-run, keep any role the user moved to another model, list, or `inherit`. The budget sets the effort option on every real value, panel entries included, to `max`, `xhigh`, `high`, or `medium`. The effort ladder is `max` > `xhigh` > `high` > `medium` > `low`. When a model's effort option has no value at the target, use the highest value it lists below the target. When a model has no effort option, leave the value bare. `inherit` does not change. For example, `large` on a model whose `thought_level` stops at `xhigh` writes `thought_level=xhigh`, and `unlimited` on the same model also writes `thought_level=xhigh`.
+**(b) Apply it.** Build the working table from the defaults. On a re-run, keep any role the user moved to another model, list, or `inherit`. The budget maps to the target effort (`max`, `xhigh`, `high`, or `medium`) on every real value, panel entries included. If a model uses an effort option (`effort`, `reasoningEffort`, `thought_level`), pick the highest value it supports at or below the target. If effort is baked into the model name (as in Antigravity display names like `(Medium)` / `(High)` / `(XHigh)`), pick the matching display name for that model family. When a model has no effort option, leave the value bare. `inherit` does not change.
 
 **(c) Show the roles and confirm.** Show every role with its value. Mark any real value not in the catalog as needing a choice. List each line step 2 dropped. Ask the user whether to accept as-is or change specific roles. Offer the catalog's models and `inherit` (the role runs on the parent's provider and model).
 
@@ -59,7 +59,6 @@ The shape below shows the defaults. Every role defaults to `inherit`. The second
 feature, refactoring: inherit
 bug-fix: inherit
 perf-issue: inherit
-hillclimb: inherit
 judgment and prose: inherit
 hardest tasks: inherit
 how explainer: inherit
