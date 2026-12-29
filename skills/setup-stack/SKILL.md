@@ -27,4 +27,6 @@ Write exactly three skill folders inside the profile. Each contains a short `SKI
 
 Keep implementation details in the project. Keep a private local Git history in the profile for reversible updates. Review changes to shared profiles before applying project-specific requests. Never publish the profile.
 
-Run [attach.py](scripts/attach.py) with Python 3 from the project root. Pass the profile name. The default links into `.codex/skills`. For another client, use `--folder` with its supported project folder, such as `.claude`. Never replace an existing skill. For a folder outside Git, open the client at that folder. Validate the skills, check discovery from the project and try a real decision. Report the profile name, scope, checks and open assumptions.
+Run [attach.py](scripts/attach.py) with Python 3 from the project root. Pass the profile name. For Codex, explain that setup links the skills into `.codex/skills` and adds the checkout path to personal Codex instructions. This tells agents and subagents to read all three before work. Only the paths and read command go there. Use `--links-only` if the user wants discovery alone.
+
+For another client, use `--folder` with its supported project folder, such as `.claude`. Never replace an existing skill. For a folder outside Git, open the client at that folder. Check the links and the startup instruction. Try a real decision without naming the skills. Report the profile name, scope, checks and open assumptions.

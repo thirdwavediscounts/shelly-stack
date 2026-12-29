@@ -4,8 +4,65 @@ import argparse
 import os
 import re
 import subprocess
+import tempfile
 
 NAMES = ("design-principles", "project-goals", "empirical-research")
+
+START = "<!-- setup-stack:start -->"
+END = "<!-- setup-stack:end -->"
+TITLE = "## Start each task in these projects"
+READ = """In these folders and their subfolders, read all three project skills before answering or acting. This includes advice and subagent tasks. Run this once from the project root and apply the relevant guidance.
+
+```sh
+cat .codex/skills/{design-principles,project-goals,empirical-research}/SKILL.md
+```"""
+
+
+def registration(root, cli):
+    """Only list checkout paths here. The current decisions stay in the linked files."""
+    home = Path(os.environ.get("CODEX_HOME") or Path.home() / ".codex").expanduser()
+    doc = home / "AGENTS.md"
+    if not home.is_absolute() or doc.is_symlink() or (doc.exists() and not doc.is_file()):
+        cli.error(f"Cannot safely update {doc}. Use --links-only to skip registration.")
+    if (home / "AGENTS.override.md").is_file():
+        cli.error("AGENTS.override.md can hide AGENTS.md. Use --links-only to skip registration.")
+    if not str(root).isprintable() or any(c in str(root) for c in "`<>"):
+        cli.error("Cannot list this path safely in Markdown. Use --links-only.")
+
+    original = doc.read_bytes() if doc.exists() else b""
+    text = original.decode()
+    line = f"- `{root}`"
+    if START in text or END in text:
+        before, _, rest = text.partition(START)
+        block, _, after = rest.partition(END)
+        header, _, instructions = block.strip().partition("\n\n")
+        rows = header.splitlines()
+        if (text.count(START) != 1 or text.count(END) != 1 or END in before
+                or rows[:1] != [TITLE] or instructions != READ
+                or any(not re.fullmatch(r"- `/[^`]+`", row) for row in rows[1:])):
+            cli.error(f"Preserving edited setup block in {doc}. Use --links-only.")
+        if line in rows:
+            return
+        header += "\n" + line
+    else:
+        before = text
+        if text and not text.endswith("\n\n"):
+            before += "\n" if text.endswith("\n") else "\n\n"
+        header = TITLE + "\n" + line
+        after = "\n"
+    updated = f"{before}{START}\n{header}\n\n{READ}\n{END}{after}"
+    return doc, original, updated.encode()
+
+
+def save_registration(doc, original, updated):
+    doc.parent.mkdir(parents=True, exist_ok=True)
+    with tempfile.TemporaryDirectory(dir=doc.parent) as folder:
+        pending = Path(folder) / doc.name
+        pending.write_bytes(updated)
+        if doc.is_symlink() or (doc.read_bytes() if doc.exists() else b"") != original:
+            raise SystemExit(f"{doc} changed during setup. Retry.")
+        pending.chmod(doc.stat().st_mode & 0o777 if doc.exists() else 0o600)
+        pending.replace(doc)
 
 
 def main():
@@ -13,6 +70,8 @@ def main():
     cli.add_argument("profile", help="lowercase name under ~/.local/share/decision-stacks")
     cli.add_argument("--folder", choices=(".codex", ".claude", ".agent", ".agents"), default=".codex",
                      help="Local project folder whose skills directory the client reads")
+    cli.add_argument("--links-only", action="store_true",
+                     help="Leave personal Codex instructions unchanged")
     args = cli.parse_args()
     name = args.profile
     if not re.fullmatch(r"[a-z0-9][a-z0-9-]{0,63}", name):
@@ -63,6 +122,8 @@ def main():
             if git("check-ignore", "-q", "--", path, ok=(0, 1)).returncode:
                 excludes.append("/" + path)
 
+    automatic = args.folder == ".codex" and not args.links_only
+    update = registration(root, cli) if automatic else None
     created = []
     try:
         base.mkdir(parents=True, exist_ok=True)
@@ -77,6 +138,10 @@ def main():
         if repo:
             for key in NAMES:
                 git("check-ignore", "-q", "--", str(base / key))
+        if update:
+            save_registration(*update)
+        if automatic:
+            print("This checkout is listed in personal Codex instructions.")
     except BaseException:
         for src, dest in created:
             if dest.is_symlink() and dest.readlink() == src:

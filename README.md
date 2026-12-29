@@ -21,7 +21,11 @@ In a project, ask `$setup-stack` to create a profile. To reuse one, ask `$setup-
 
 Profiles live under `~/.local/share/decision-stacks/<name>/`. Keep each profile private with its own local Git history. The setup helper adds local Git exclusions for links when needed. It requires Python 3 and Git.
 
-The client chooses agents and models. No helper prompt, role file or hook is required. Existing project safeguards still apply.
+For the default Codex setup, the helper adds one section to your personal `AGENTS.md` in `CODEX_HOME` (normally `~/.codex`). It lists checkout paths and asks agents and subagents to read the three linked files once per task. The command works in Bash and Zsh. Existing project instructions and hooks stay in place.
+
+All Codex sessions can see the listed paths. The rule applies only in those folders. The skill text stays in the profile. Reading it depends on the agent following the instruction. To check, start a fresh task without mentioning skills. After the answer, ask for an exact sentence from each skill without further reading.
+
+Use `--links-only` to leave personal instructions untouched. Other client folders also skip registration. To stop automatic reading for a checkout, remove its path from the setup section. Remove the section when no paths remain. Run setup again after moving a checkout.
 
 Run `python3 -m unittest discover -s tests` to check setup. The legacy workflows remain in Git history.
 

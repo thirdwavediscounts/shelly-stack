@@ -19,6 +19,7 @@ class SetupTest(unittest.TestCase):
         self.addCleanup(tmp.cleanup)
         self.home = Path(tmp.name).resolve()
         self.env = {"HOME": str(self.home), "PATH": os.environ["PATH"]}
+        self.instructions = self.home / ".codex/AGENTS.md"
         self.repo = self.home / "example project"
         self.profile = self.home / ".local/share/decision-stacks/example"
         for name in NAMES:
@@ -54,7 +55,68 @@ class SetupTest(unittest.TestCase):
         self.attach("example", "--folder", ".claude")
         self.assertTrue((self.repo / ".claude/skills/project-goals").samefile(self.profile / "project-goals"))
         self.assertFalse((self.repo / ".codex").exists())
+        self.assertFalse(self.instructions.exists())
         self.assertEqual(self.git("status", "--porcelain"), "")
+
+    def test_automatic_read_preserves_instructions_and_uses_current_profile(self):
+        personal = self.instructions
+        personal.parent.mkdir()
+        personal.write_bytes(b"Personal notes\r\n")
+        project = self.repo / "AGENTS.md"
+        project.write_text("Project notes")
+        self.attach("example")
+        first = personal.read_bytes()
+        self.assertTrue(first.startswith(b"Personal notes\r\n"))
+        self.assertEqual(project.read_text(), "Project notes")
+        self.attach("example")
+        self.assertEqual(first, personal.read_bytes())
+        with personal.open("a") as file:
+            file.write("Later notes")
+        other = self.home / "other"
+        other.mkdir()
+        self.attach("example", cwd=other)
+        text = personal.read_text()
+        self.assertTrue(text.endswith("Later notes"))
+        self.assertEqual(text.count("<!-- setup-stack:start -->"), 1)
+        self.assertEqual(text.count(f"- `{self.repo}`"), 1)
+        self.assertEqual(text.count(f"- `{other}`"), 1)
+        cmd = text.split("```sh\n")[1].split("\n")[0]
+        for name in NAMES:
+            (self.profile / name / "SKILL.md").write_text(f"Private decision {name}\n")
+        for folder in (self.repo, other):
+            output = subprocess.check_output(["bash", "-c", cmd], cwd=folder, env=self.env, text=True)
+            self.assertEqual(output, "".join(f"Private decision {name}\n" for name in NAMES))
+        self.assertNotIn("Private decision", personal.read_text())
+
+    def test_personal_override_and_edited_block_preserved(self):
+        self.instructions.parent.mkdir()
+        override = self.instructions.with_name("AGENTS.override.md")
+        override.write_text("Current instructions")
+        self.attach("example", expect_success=False)
+        self.assertFalse(self.instructions.exists())
+        self.assertFalse((self.repo / ".codex").exists())
+        override.unlink()
+        for text in ("<!-- setup-stack:start -->", "<!-- setup-stack:end -->",
+                     "<!-- setup-stack:start -->custom<!-- setup-stack:end -->"):
+            self.instructions.write_text(text)
+            self.attach("example", expect_success=False)
+            self.assertFalse((self.repo / ".codex").exists())
+            self.assertEqual(self.instructions.read_text(), text)
+        self.attach("example", "--links-only")
+        self.assertEqual(self.instructions.read_text(), text)
+
+    def test_custom_codex_home_and_symlink(self):
+        custom = self.home / "custom home"
+        custom.mkdir()
+        self.env["CODEX_HOME"] = str(custom)
+        doc = custom / "AGENTS.md"
+        doc.symlink_to(self.instructions)
+        self.attach("example", expect_success=False)
+        self.assertTrue(doc.is_symlink())
+        doc.unlink()
+        self.attach("example")
+        self.assertIn(str(self.repo), doc.read_text())
+        self.assertFalse(self.instructions.exists())
 
     def test_conflict_stops_before_any_links(self):
         conflict = self.repo / ".agents/skills" / NAMES[-1]
