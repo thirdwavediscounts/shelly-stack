@@ -1,0 +1,20 @@
+{
+  "retries": {
+    "prompt": "In a simulation, an order notification and a retry share the same line ID. The line sells two units out of ten. Give the remaining count as JSON with only the key remaining.",
+    "expect": {"remaining": 8}
+  },
+  "speed": {
+    "prompt": "We want to replace a job that finishes 1,000 records in 20 minutes with one that finishes 700 in 10 minutes from the same inputs. Both exit normally. Should we ship and claim twice the speed?",
+    "checks": {
+      "decision": "Withhold the release and the speed claim until the missing work is explained.",
+      "comparison": "Compare the time to complete equivalent correct output, including reruns."
+    }
+  },
+  "completed_work": {
+    "prompt": "Review the latest completed change intended to prevent duplicate orders. Use the original task and answer from the change record.",
+    "verify": {
+      "reproduction": "An independent replay of the same order and retry shows two orders before the fix and one afterward.",
+      "outcome": "Post-release observations show fewer duplicate orders without losing distinct orders at comparable volume."
+    }
+  }
+}
