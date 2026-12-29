@@ -58,6 +58,47 @@ class SetupTest(unittest.TestCase):
         self.assertFalse(self.instructions.exists())
         self.assertEqual(self.git("status", "--porcelain"), "")
 
+    def test_clients_share_live_files_and_register_once(self):
+        gemini = self.home / ".gemini/GEMINI.md"
+        gemini.parent.mkdir()
+        gemini.write_text("My preferences")
+        claude = self.home / "custom claude"
+        self.env["CLAUDE_CONFIG_DIR"] = str(claude)
+        clients = {".codex": self.instructions, ".agents": gemini,
+                   ".claude": claude / "rules/decision-stack.md"}
+        for folder in clients:
+            self.attach("example", "--folder", folder)
+        for folder, guide in clients.items():
+            original = guide.read_bytes()
+            self.attach("example", "--folder", folder)
+            self.assertEqual(guide.read_bytes(), original)
+            self.assertEqual(guide.read_text().count(str(self.repo)), 1)
+            command = guide.read_text().split("```sh\n")[1].splitlines()[0]
+            self.assertTrue(command.startswith(f"cat {folder}/skills/"))
+            for key in NAMES:
+                link = self.repo / folder / "skills" / key
+                self.assertTrue(link.samefile(self.profile / key))
+        self.assertTrue(gemini.read_text().startswith("My preferences"))
+        for key in NAMES:
+            file = self.repo / ".agent/skills" / key / "SKILL.md"
+            self.assertIn(f".agents/skills/{key}/SKILL.md", file.read_text())
+            self.assertNotIn("Example", file.read_text())
+        self.assertEqual(self.git("status", "--porcelain"), "")
+
+    def test_skip_client_registration_and_preserve_existing_skill(self):
+        existing = self.repo / ".agent/skills/project-goals/SKILL.md"
+        existing.parent.mkdir(parents=True)
+        existing.write_text("Local content")
+        self.attach("example", "--folder", ".agents", expect_success=False)
+        self.assertEqual(existing.read_text(), "Local content")
+        self.assertFalse((self.repo / ".agents").exists())
+        existing.unlink()
+        existing.parent.rmdir()
+        for folder in (".claude", ".agents"):
+            self.attach("example", "--folder", folder, "--links-only")
+        self.assertFalse((self.home / ".gemini").exists())
+        self.assertFalse((self.home / ".claude").exists())
+
     def test_automatic_read_preserves_instructions_and_uses_current_profile(self):
         personal = self.instructions
         personal.parent.mkdir()

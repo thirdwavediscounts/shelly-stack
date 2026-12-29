@@ -27,6 +27,12 @@ Write exactly three skill folders inside the profile. Each contains a short `SKI
 
 Keep implementation details in the project. Keep a private local Git history in the profile for reversible updates. Review changes to shared profiles before applying project-specific requests. Never publish the profile.
 
-Run [attach.py](scripts/attach.py) with Python 3 from the project root. Pass the profile name. For Codex, explain that setup links the skills into `.codex/skills` and adds the checkout path to personal Codex instructions. This tells agents and subagents to read all three before work. Only the paths and read command go there. Use `--links-only` if the user wants discovery alone.
+Run [attach.py](scripts/attach.py) with Python 3 from the project root. Pass the profile name. Use the current client unless the user asks for others. Run once per requested client.
 
-For another client, use `--folder` with its supported project folder, such as `.claude`. Never replace an existing skill. For a folder outside Git, open the client at that folder. Check the links and the startup instruction. Try a real decision without naming the skills. Report the profile name, scope, checks and open assumptions.
+- Codex uses the default `.codex` folder.
+- Claude Code uses `--folder .claude`.
+- Antigravity and Gemini share `--folder .agents`.
+
+Explain that setup lists the checkout in personal instructions and asks agents to read the three linked files before work. Antigravity also gets local shortcuts in `.agent/skills`. Keep the decisions in the profile. Use `--links-only` to leave personal instructions alone.
+
+Never replace an existing skill. Check the links, startup instruction and client skill list. Try a real decision without naming the skills. Report the profile name, scope, checks and open assumptions.
