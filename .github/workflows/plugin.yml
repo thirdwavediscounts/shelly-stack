@@ -1,10 +1,11 @@
 name: Checks
-
 on:
   pull_request:
   push:
-    branches:
-      - master
+    branches: [master]
+
+permissions:
+  contents: read
 
 jobs:
   validate:
@@ -14,33 +15,4 @@ jobs:
       - uses: actions/setup-python@v7
         with:
           python-version: "3.12"
-      - uses: oven-sh/setup-bun@v2
-        with:
-          bun-version: "1.4.0"
-      - run: python3 skills/ticket/scripts/test_lint_linear_text.py
-      - run: python3 skills/no-comments/scripts/test_comment_lines.py
-      - run: pip install pyyaml
-      - run: python3 skills/shelly-mode/scripts/check_routing.py
-      - run: python3 tests/check_agnostic.py
-      - name: wizard template
-        run: |
-          sudo apt-get update -qq
-          sudo apt-get install -y -qq expect
-          bash -n skills/wizard/scripts/template.sh
-          bash skills/wizard/scripts/test-template.sh
-      - name: shelly-mode tools
-        working-directory: skills/shelly-mode/scripts
-        run: |
-          bash -n worktree-audit.sh
-          bun install --frozen-lockfile
-          bun test watch-pr
-          bun run typecheck
-      - uses: jdx/mise-action@v5
-        with:
-          install: false
-      - name: statechart
-        run: skills/statechart/ci/check.sh
-      - name: shell scripts
-        run: |
-          sh -n skills/reflect/scripts/find-transcript.sh
-          bash -n skills/show-me-your-work/scripts/log.sh
+      - run: python3 -m unittest discover -s tests

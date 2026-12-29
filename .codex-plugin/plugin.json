@@ -1,7 +1,7 @@
 {
   "name": "shelly-stack",
-  "version": "0.37.0",
-  "description": "Agent workflows, principles, and review panels for any model.",
+  "version": "0.38.0",
+  "description": "Create or attach a private profile for design principles, project goals and empirical research.",
   "author": {
     "name": "Sean, Third Wave Discounts"
   },
@@ -10,16 +10,14 @@
   "license": "MIT",
   "keywords": [
     "shelly-stack",
-    "shelly-mode",
-    "workflow",
-    "principles",
-    "subagents"
+    "project-goals",
+    "decision-making"
   ],
   "skills": "./skills/",
   "interface": {
     "displayName": "Shelly Stack",
-    "shortDescription": "Rigorous engineering workflows for any model",
-    "longDescription": "Shelly Stack brings structured implementation, review, architecture, verification, and multi-agent workflows to Codex.",
+    "shortDescription": "Set up or reuse three project decision skills.",
+    "longDescription": "Create or attach a private profile for design principles, project goals and empirical research.",
     "developerName": "Sean, Third Wave Discounts",
     "category": "Developer Tools",
     "capabilities": [
@@ -28,9 +26,8 @@
     ],
     "websiteURL": "https://github.com/thirdwavediscounts/shelly-stack",
     "defaultPrompt": [
-      "Use Shelly Stack to choose the right workflow for this task.",
-      "Use Shelly Stack to review this change adversarially.",
-      "Use Shelly Stack to design this before implementation."
+      "Use setup-stack to configure this project.",
+      "Use setup-stack to connect an existing profile."
     ]
   }
 }

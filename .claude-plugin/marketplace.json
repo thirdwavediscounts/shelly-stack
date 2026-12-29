@@ -4,13 +4,13 @@
     "name": "Sean, Third Wave Discounts"
   },
   "metadata": {
-    "description": "shelly-mode, its playbooks, the principle skills, and the review panels, for any model."
+    "description": "Create or attach a private profile for design principles, project goals and empirical research."
   },
   "plugins": [
     {
       "name": "shelly-stack",
       "source": "./",
-      "description": "if you want to go fast, go deep first. rigorous agent workflows you can parallelize with confidence."
+      "description": "Create or attach a private profile for design principles, project goals and empirical research."
     }
   ]
 }

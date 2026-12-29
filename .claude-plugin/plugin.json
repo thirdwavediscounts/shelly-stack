@@ -1,7 +1,7 @@
 {
   "name": "shelly-stack",
-  "description": "Agent workflows, principles, and review panels for any model. Sean's fork of poteto's pstack for Third Wave Discounts.",
-  "version": "0.37.0",
+  "description": "Create or attach a private profile for design principles, project goals and empirical research.",
+  "version": "0.38.0",
   "author": {
     "name": "Sean, Third Wave Discounts"
   },

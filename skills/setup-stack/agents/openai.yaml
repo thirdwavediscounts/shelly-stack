@@ -1,0 +1,6 @@
+interface:
+  display_name: "Set up a decision stack"
+  short_description: "Set up or reuse a project's three decision skills"
+  default_prompt: "Use $setup-stack to set up the decision skills for this project."
+policy:
+  allow_implicit_invocation: false
